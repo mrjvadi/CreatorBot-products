@@ -1,0 +1,38 @@
+# Overlay for the production stack (devstack/deploy-prod/docker-compose.yml):
+# copy next to it as compose.platformbots.yml and add it to COMPOSE_FILE after
+# the files already there. Steps: platformbots/README.md.
+services:
+  platformbotsd:
+    image: creatorbot/platformbotsd:${IMAGE_TAG:-prod}
+    container_name: cb-platformbotsd
+    restart: unless-stopped
+    labels:
+      platform.creatorbot: "true"
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    depends_on:
+      postgres: {condition: service_healthy}
+      nats: {condition: service_healthy}
+    env_file: ./nats-auth/env/platformbots.env
+    environment:
+      NATS_URL: nats://cb-nats:4222
+      DATABASE_URL: postgres://platformbots_svc:${PLATFORMBOTS_DB_PASSWORD:?see platformbots/README.md}@postgres:5432/platformbots?sslmode=disable
+      SERVICE_HMAC_SECRET: ${SERVICE_HMAC_SECRET}
+      PLATFORM_PUBLIC_KEY: ${PRODUCT_PLATFORM_KEY:?the platform public key, as the products get it}
+      PLATFORM_ADMINS: ${PLATFORM_ADMINS}
+      # Opens the tokens the operator saves for the platform's bots; empty = nothing can be saved.
+      PLATFORMBOT_TOKEN_KEY: ${PLATFORMBOT_TOKEN_KEY:-}
+      TELEGRAM_API_URL: https://api.telegram.org
+      ADMIN_ADDR: ":8099"
+      HEALTH_ADDR: ":8098"
+    networks: [products]
+    mem_limit: 64m
+    cpus: 0.25
+  paneld:
+    environment:
+      PLATFORMBOTS_ADMIN_URL: http://cb-platformbotsd:8099

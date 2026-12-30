@@ -1,0 +1,66 @@
+/* Lane G: storage channel, backup, restore. Prefixed bk- like texts.css uses
+   tx- and tools.css uses tl-, so the page's own rules never leak. */
+
+/* storage channel state line */
+
+
+/* the "turn it on" form: chat id + button, one row on wide screens */
+.bk-on-form { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.bk-on-form .field { flex: 1; min-width: 200px; margin-bottom: 0; }
+@media (max-width: 599px) { .bk-on-form { flex-direction: column; align-items: stretch; } .bk-on-form .field { min-width: 0; } }
+
+/* sync result line under the sync button */
+.bk-sync-result { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-size: 13.5px; color: var(--text-2); }
+
+/* file picker: native input hidden, a label styled as a button, the chosen
+   name shown next to it so the control stays reachable by keyboard and is
+   announced correctly by a screen reader. */
+.bk-file { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.bk-file input[type='file'] { position: absolute; width: 1px !important; height: 1px; min-height: 0 !important; padding: 0 !important; opacity: 0; overflow: hidden; }
+.bk-file-name { color: var(--text-2); font-size: 13.5px; overflow-wrap: anywhere; }
+
+/* the dry-run / applied summary: the numbers that matter sit first, in their
+   own line, before anything else — the confirm buttons read directly off it. */
+.bk-summary { margin-bottom: 14px; }
+.bk-summary-lead { font-size: 15px; margin-bottom: 10px; }
+.bk-summary-lead strong { font-variant-numeric: tabular-nums; }
+.bk-summary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px 16px; margin: 4px 0 4px; }
+.bk-summary-grid div { display: flex; flex-direction: column; gap: 2px; }
+.bk-summary-grid dt { color: var(--muted); font-size: 12.5px; }
+.bk-summary-grid dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bk-summary-more summary { cursor: pointer; color: var(--accent); min-height: 32px; display: flex; align-items: center; font-size: 13px; }
+.bk-summary-more[open] summary { margin-bottom: 6px; }
+
+/* the two confirm buttons + cancel: wrap on narrow screens, never crowd.
+   Each policy button sits in its own column with its own per-outcome line
+   (the item impact, or why that side could not be checked) directly under
+   it, so the two never get confused for one shared statement. */
+.bk-confirm { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: flex-start; }
+.bk-confirm > button { flex: 1 1 auto; justify-content: center; min-width: 160px; }
+.bk-confirm-option { flex: 1 1 240px; min-width: 200px; display: flex; flex-direction: column; gap: 6px; }
+.bk-confirm-option button { width: 100%; justify-content: center; }
+.bk-confirm-error { color: var(--danger); font-size: 12.5px; margin: 0; }
+
+.bk-admins-check { margin: 10px 0 2px; }
+
+/* problems list: compact rows, the reason is the point */
+.bk-problems { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.bk-problems li { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; display: flex; gap: 8px; flex-wrap: wrap; }
+.bk-problems .kind { flex: none; }
+.bk-problems .reason { color: var(--text-2); }
+
+.bk-history-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+
+/* u1-system: summary hero, attention, sync block */
+.bk-hero { display: flex; flex-direction: column; gap: 10px; }
+.bk-hero-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.bk-hero-num { font-size: var(--fs-3xl); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.bk-hero-num .muted { font-size: var(--fs-xl); font-weight: 500; }
+.bk-attn-extra { margin-top: 8px; }
+.bk-ask { display: flex; flex-direction: column; gap: 8px; }
+.bk-details { margin-top: 12px; }
+.bk-details summary { cursor: pointer; color: var(--accent); min-height: 32px; display: flex; align-items: center; font-size: var(--fs-sm); }
+.bk-sync { margin-top: 16px; padding: 14px 16px; border-radius: var(--radius-md); background: var(--surface-2); border: 1px solid var(--line); }
+.bk-sync h3 { font-size: var(--fs-md); margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
+.bk-sync h3 svg { width: 16px; height: 16px; color: var(--muted); }
+.bk-history-head { margin: 16px 0 10px; }

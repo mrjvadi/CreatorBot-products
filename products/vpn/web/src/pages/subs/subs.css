@@ -1,0 +1,44 @@
+/* The sub groups page. Tokens only. */
+.sub-meta { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.sub-order, .sub-choices { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); }
+.sub-order li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.sub-order li:last-child, .sub-choices li:last-child { border-bottom: 0; }
+.sub-pos { min-width: 1.6em; color: var(--muted); font-variant-numeric: tabular-nums; text-align: center; }
+.sub-moves { display: flex; gap: 2px; }
+.sub-choices { max-height: 260px; overflow-y: auto; margin-block-start: 8px; }
+.sub-choices li { border-bottom: 1px solid var(--line); }
+.sub-choice { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; cursor: pointer; }
+.sub-choice input { width: 18px; height: 18px; flex: none; accent-color: var(--accent-solid); }
+.sub-choice.blocked { opacity: .5; cursor: not-allowed; }
+.sub-line-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sub-line-text .title { display: flex; flex-wrap: wrap; gap: 6px; font-weight: 600; overflow-wrap: anywhere; }
+.sub-line-text .meta { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; color: var(--muted); font-size: var(--fs-xs); overflow-wrap: anywhere; }
+/* display lines */
+.info-add { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-block-end: 8px; }
+.info-panel { display: flex; flex-direction: column; gap: 10px; margin-block-end: 10px; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius); }
+.info-ready { display: flex; flex-wrap: wrap; gap: 8px; }
+/* two to a row where they fit; a long one takes its own, and no date breaks */
+.info-ready > button.info-chip { flex: 1 1 40%; max-width: 100%; white-space: nowrap; }
+.info-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+button.info-chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; height: auto; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); color: var(--text); font-size: var(--fs-sm); font-weight: 500; white-space: normal; overflow-wrap: anywhere; }
+button.info-chip:hover:not(:disabled) { border-color: var(--accent-solid); background: var(--surface-2); }
+button.info-chip:disabled { opacity: .55; }
+button.info-chip svg { width: 16px; height: 16px; flex: none; }
+button.info-more { min-height: 44px; }
+.info-edit { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.sub-order .info-edit { grid-column: 1 / -1; grid-row: auto; padding-block: 8px; }
+.info-preview { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 8px 10px; border: 1px dashed var(--line); border-radius: var(--radius); overflow-wrap: anywhere; }
+.info-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 479px) {
+  .sub-order li { grid-template-columns: auto minmax(0, 1fr); row-gap: 0; }
+  .sub-moves { grid-column: 2; justify-content: flex-end; gap: 8px; }
+  .sub-moves button.icon { min-height: 36px; height: 36px; }
+  /* a display line: its text, then its tag and actions on one line */
+  .sub-order li.info-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .info-row > .sub-pos { grid-area: 1 / 1; }
+  .info-row > .sub-line-text { display: contents; }
+  .info-row .title { grid-area: 1 / 2 / 2 / 4; }
+  .info-row .meta { grid-area: 2 / 2; }
+  .info-row > .sub-moves { grid-area: 2 / 3; gap: 2px; }
+  .info-row > .info-edit { grid-row: 3; }
+}

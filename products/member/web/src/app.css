@@ -1,0 +1,45 @@
+/* Member panel only. The kit's tokens, shell, components and charts are already loaded. Tokens only. */
+.tiles-six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 959px) { .tiles-six { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.ok-line { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--text-2); }
+.ok-line svg { width: 18px; height: 18px; color: var(--ok); flex: none; }
+.attn .alert-text { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+
+/* channels and bots: one card per item */
+.channel, .bot-row { display: flex; flex-direction: column; gap: 12px; }
+.channel-head, .bot-head { display: flex; align-items: center; gap: 12px; }
+.channel-head .grow, .bot-head .grow { flex: 1; min-width: 0; }
+.channel-head .title, .bot-head .title { font-weight: 700; font-size: var(--fs-lg); overflow-wrap: anywhere; }
+.channel-head .meta, .bot-head .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 2px; color: var(--muted); font-size: var(--fs-xs); }
+.channel-fix { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--warn-soft); color: var(--text); line-height: 1.7; }
+.channel-fix strong { color: var(--warn); }
+.today { display: flex; margin-block-start: 6px; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 0; padding: 0; color: var(--text-2); font-size: var(--fs-sm); }
+.today li { display: inline-flex; align-items: center; gap: 6px; }
+.today svg { width: 14px; height: 14px; color: var(--muted); }
+.today b { font-variant-numeric: tabular-nums; color: var(--text); }
+.channel .rows { border-block: 1px solid var(--line); }
+.channel-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.channel-foot .linkbox { flex: 1 1 260px; min-width: 0; }
+.channel-foot .linkbox .url { inline-size: 100%; }
+.channel-foot p { margin: 0; flex: 1 1 260px; }
+.channel-actions { display: flex; gap: 8px; flex: none; }
+@media (max-width: 599px) { .channel-actions { inline-size: 100%; } .channel-actions > * { flex: 1; justify-content: center; } }
+
+.bot-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 0; }
+.bot-facts div { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-2); min-width: 0; }
+.bot-facts dt { color: var(--muted); font-size: var(--fs-xs); }
+.bot-facts dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.steps { list-style: none; margin: 0; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.steps li { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.steps li.done { color: var(--ok); }
+.steps li.now { color: var(--text); font-weight: 600; }
+.steps .dot { width: 16px; height: 16px; flex: none; }
+.sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+
+.filter-row { max-inline-size: 320px; }
+.card.pad-0 .card-head.pad { padding: 16px 16px 0; }
+td.wrap { white-space: normal; min-inline-size: 120px; overflow-wrap: anywhere; }
+.channel-link { display: flex; flex-direction: column; gap: 10px; }
+.channel-link > button { align-self: flex-start; min-height: 44px; }

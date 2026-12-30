@@ -1,0 +1,8 @@
+/* Bulk tools. */
+.tl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 959px) { .tl-grid { grid-template-columns: 1fr; } }
+.tl-card { margin-top: 0 !important; }
+.tl-title { display: flex; gap: 12px; align-items: flex-start; }
+.tl-card code { background: var(--surface-2); padding: 2px 8px; border-radius: var(--radius-sm); margin-inline-start: 6px; }
+.tl-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.tl-actions button { min-height: 44px; }

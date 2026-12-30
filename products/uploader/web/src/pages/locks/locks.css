@@ -1,0 +1,40 @@
+/* Lock library (Lane C). Uses the shared tokens; nothing here sets a colour of its own. */
+.lk-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lk-card.off .row-ico { background: var(--surface-2); color: var(--muted); }
+.lk-tools { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }
+.lk-tools .switch { margin-inline-end: 8px; gap: 8px; font-size: var(--fs-sm); }
+.lk-cap { margin-top: 14px; }
+.lk-note { margin: 12px 0 0; }
+.lk-stats { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 14px 0 0; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.lk-num { display: flex; align-items: baseline; gap: 6px; }
+.lk-num dt { font-size: var(--fs-xs); color: var(--muted); }
+.lk-num dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lk-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin-top: 12px; }
+.lk-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+@media (max-width: 959px) { .lk-list { grid-template-columns: 1fr; } }
+.lk-title { font-weight: 600; overflow-wrap: anywhere; }
+.lk-meta { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-top: 4px; }
+.lk-meta code { max-width: 100%; overflow-wrap: anywhere; }
+.lk-kind { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.lk-kind button { justify-content: center; min-height: 44px; }
+.lk-kind button[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.lk-check { display: flex; gap: 8px; align-items: flex-start; }
+.lk-check .field { flex: 1; margin-bottom: 0; min-width: 0; }
+.lk-check button { margin-top: 25px; min-height: 44px; }
+@media (max-width: 599px) { .lk-check { flex-direction: column; } .lk-check button { margin-top: 0; width: 100%; justify-content: center; } }
+.lk-found { margin: 14px 0; }
+.lk-found .lk-title { margin-bottom: 2px; }
+.lk-dialog { max-width: 460px; }
+.lk-dialog .field:last-of-type { margin-bottom: 0; }
+.lk-seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; }
+.lk-seg button { border: 0; border-radius: 0; background: var(--surface); color: var(--text-2); min-height: 44px; }
+.lk-seg button[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent); }
+.lk-seg button + button { border-inline-start: 1px solid var(--line-strong); }
+.lk-card .lk-foot svg { width: 14px; height: 14px; vertical-align: -2px; margin-inline-end: 4px; }
+.lk-card p svg { width: 14px; height: 14px; vertical-align: -2px; margin-inline-end: 4px; }
+.lk-head .grow { flex: 1 1 160px; }
+.lk-meta code { direction: ltr; unicode-bidi: isolate; }
+@media (max-width: 599px) {
+  .lk-tools { flex-basis: 100%; margin-inline-start: 0; justify-content: flex-end; padding-block-start: 8px; border-block-start: 1px solid var(--line); }
+  .lk-tools .switch { margin-inline-end: auto; }
+}

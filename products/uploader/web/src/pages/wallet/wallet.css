@@ -1,0 +1,21 @@
+/* The account page. Shared tokens only; both themes come from them. */
+.wallet-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.wallet-adjust h2, .wallet-title { margin: 0 0 10px; font-size: var(--fs-md); }
+.wallet-title { padding: 14px 16px 0; }
+.wallet-form { display: grid; grid-template-columns: auto minmax(120px, 160px) minmax(120px, 200px) minmax(180px, 1fr) auto; gap: 10px 12px; align-items: end; }
+.wallet-form .field { margin: 0; }
+.wallet-form > button { min-height: 44px; }
+.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius-md); overflow: hidden; }
+.seg button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 0; background: var(--surface); color: var(--text); display: inline-flex; gap: 6px; align-items: center; }
+.seg button.on { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+.seg button.on.danger { background: var(--danger-soft); color: var(--danger); }
+.ledger { list-style: none; margin: 0; padding: 0; }
+.ledger-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.ledger-row:last-child { border-bottom: 0; }
+.ledger-title { font-weight: 600; }
+.ledger-amount { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ledger-amount .pos { color: var(--ok); }
+.ledger-amount .neg { color: var(--danger); }
+.wallet-more { display: flex; justify-content: center; padding: 12px; }
+@media (max-width: 899px) { .wallet-form { grid-template-columns: 1fr 1fr; } .wallet-form .seg, .wallet-form > button { grid-column: 1 / -1; } .wallet-form .field:nth-of-type(3) { grid-column: 1 / -1; } }
+@media (max-width: 599px) { .ledger-row { grid-template-columns: 36px minmax(0, 1fr); } .ledger-amount { grid-column: 2; align-items: flex-start; } }

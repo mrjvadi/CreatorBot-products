@@ -1,0 +1,92 @@
+// Persian for code authoring (Lane A): the code list, "New code", the files
+// card, the link card and the per-code numbers.
+
+const fa: Record<string, string> = {
+  // list
+  'New code': 'کد جدید',
+  'Search codes': 'جست‌وجوی کدها',
+  'Every code, newest first. Open one to change its settings and files.': 'همهٔ کدها، تازه‌ترین اول. برای تغییر تنظیمات و فایل‌ها، یکی را باز کنید.',
+  '{n} codes match': '{n} کد مطابقت دارد',
+  'Showing {shown} of {total}': '{shown} از {total} نمایش داده شد',
+  'Create your first code, then send its files to the bot.': 'اولین کد را بسازید و بعد فایل‌هایش را برای ربات بفرستید.',
+  'Create a code': 'ساخت کد',
+  'Could not load more': 'بارگذاری بیشتر ناموفق بود',
+
+  // new code
+  'Create a code, then add its files by sending them to the bot.': 'یک کد بسازید و بعد فایل‌هایش را برای ربات بفرستید.',
+  'Leave empty for a random code': 'خالی بگذارید تا کد تصادفی ساخته شود',
+  'Letters, digits, - and _ only, up to 64. Case does not matter.': 'فقط حروف انگلیسی، عدد، - و _ تا ۶۴ نویسه. تفاوت حروف بزرگ و کوچک مهم نیست.',
+  'Only you see the title. Empty means the code itself.': 'عنوان فقط برای خود شماست. خالی یعنی خود کد.',
+  'Prefix for random codes': 'پیشوند کدهای تصادفی',
+  'For example ux_ gives {example}. Empty means no prefix.': 'مثلاً ux_ می‌شود {example}. خالی یعنی بدون پیشوند.',
+  'Save prefix': 'ذخیرهٔ پیشوند',
+  'Prefix saved': 'پیشوند ذخیره شد',
+  'Send the files to the bot right after': 'بلافاصله فایل‌ها را برای ربات بفرستم',
+  'The bot will message you and wait for the files.': 'ربات به شما پیام می‌دهد و منتظر فایل‌ها می‌ماند.',
+  'Create code': 'ساخت کد',
+  'Creating…': 'در حال ساخت…',
+  'Code {slug} created': 'کد {slug} ساخته شد',
+
+  // link card
+  'Link to share': 'لینک اشتراک‌گذاری',
+  'Anyone who opens this link gets the code from the bot, after the conditions you set.': 'هر کس این لینک را باز کند، پس از شرایطی که گذاشته‌اید، کد را از ربات می‌گیرد.',
+  'Copy link': 'کپی لینک',
+  'Could not copy; select the link and copy it by hand.': 'کپی نشد؛ لینک را انتخاب و دستی کپی کنید.',
+  'Open in Telegram': 'باز کردن در تلگرام',
+  'Send me this code': 'این کد را برای من بفرست',
+  'Sent to your Telegram without checking the conditions, and not counted as a delivery.': 'بدون بررسی شرایط به تلگرام شما فرستاده می‌شود و در آمار دریافت نمی‌آید.',
+  'The bot’s name is not known, so there is no link. Users can send it the code {slug} instead.': 'نام ربات مشخص نیست و لینکی نیست. کاربران می‌توانند کد {slug} را برای ربات بفرستند.',
+  '{n} file(s) sent to your Telegram': '{n} فایل به تلگرام شما فرستاده شد',
+  '{n} file(s) were uploaded with the bot’s previous token and were skipped': '{n} فایل با توکن قبلی ربات آپلود شده بود و رد شد',
+  '{n} file(s) could not be sent': '{n} فایل فرستاده نشد',
+  'Sending…': 'در حال ارسال…',
+
+  'Change the code': 'تغییر کد',
+  'The new code replaces {slug}. Links and codes people already have stop working.': 'کد جدید جای {slug} می‌نشیند. لینک‌ها و کدهایی که مردم از قبل دارند دیگر کار نمی‌کنند.',
+  'Code renamed to {slug}': 'کد به {slug} تغییر کرد',
+
+  // files card
+  'Changes to files apply at once; you do not need to press Save.': 'تغییر فایل‌ها همان لحظه اعمال می‌شود؛ لازم نیست «ذخیره» را بزنید.',
+  'Add files': 'افزودن فایل',
+  'Add files from Telegram': 'افزودن فایل از تلگرام',
+  'The bot waits for the files you send in your chat with it.': 'ربات منتظر فایل‌هایی می‌ماند که در گفتگوی خودتان با آن می‌فرستید.',
+  'Waiting for your files': 'منتظر فایل‌های شما',
+  'Send the files to the bot{bot} now. Albums count as one reply. {n} added so far.': 'فایل‌ها را همین الان برای ربات{bot} بفرستید. آلبوم‌ها یک پاسخ دارند. تا حالا {n} فایل اضافه شد.',
+  'The bot has stopped waiting': 'ربات دیگر منتظر نیست',
+  '{n} file(s) were added': '{n} فایل اضافه شد',
+  'Open the bot in Telegram and press Start, then send the files; it could not message you first.': 'ربات را در تلگرام باز کنید و Start بزنید، بعد فایل‌ها را بفرستید؛ ربات نتوانست اول به شما پیام بدهد.',
+  'Adding files from the panel is not available here. Use /attach {slug} in the bot.': 'افزودن فایل از پنل اینجا ممکن نیست. در ربات از /attach {slug} استفاده کنید.',
+  'No files yet. Add them with the button above.': 'هنوز فایلی نیست. با دکمهٔ بالا اضافه کنید.',
+  'No files yet.': 'هنوز فایلی نیست.',
+  'Move up': 'بالا',
+  'Move down': 'پایین',
+  'Edit caption': 'ویرایش کپشن',
+  'Remove file': 'حذف فایل',
+  'Caption': 'کپشن',
+  'Editing the caption removes its bold, links and other formatting.': 'با ویرایش کپشن، قالب‌بندی آن (بولد، لینک و …) حذف می‌شود.',
+  'Save caption': 'ذخیرهٔ کپشن',
+  'Caption saved': 'کپشن ذخیره شد',
+  'Remove file {n}?': 'فایل {n} حذف شود؟',
+  'The file is removed from this code. The files after it move up. This cannot be undone.': 'فایل از این کد برداشته می‌شود و فایل‌های بعدی بالا می‌آیند. این کار برگشت‌پذیر نیست.',
+  'File removed': 'فایل حذف شد',
+  'Order saved': 'ترتیب ذخیره شد',
+  'The files changed meanwhile; the list was refreshed. Try again.': 'فایل‌ها در این فاصله تغییر کردند؛ فهرست تازه شد. دوباره امتحان کنید.',
+  'File {n} of {total}': 'فایل {n} از {total}',
+
+  // numbers
+  'Statistics': 'آمار',
+  'How many times people received this code. Real counts from the bot.': 'چند بار کاربران این کد را گرفته‌اند. اعداد واقعی از ربات.',
+  'Received in total': 'کل دریافت‌ها',
+  'Different people': 'کاربر یکتا',
+  'Last 24 hours': '۲۴ ساعت اخیر',
+  'Last 7 days': '۷ روز اخیر',
+  'Last 30 days': '۳۰ روز اخیر',
+  'Last received {when}': 'آخرین دریافت {when}',
+  'Nobody has received this code yet.': 'هنوز کسی این کد را نگرفته است.',
+  'Received per day': 'دریافت در هر روز',
+  '{n} received': '{n} دریافت',
+  'Channel locks': 'قفل‌های کانال',
+  'Numbers per channel count everyone the channel was sent to across all codes that use it.': 'اعداد هر کانال شامل همهٔ کدهایی است که از آن استفاده می‌کنند.',
+}
+
+export default fa

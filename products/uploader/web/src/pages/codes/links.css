@@ -1,0 +1,19 @@
+/* Named links of a code. Panel tokens only. */
+.nl-list { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-direction: column; gap: 10px; }
+.nl-row { border: 1px solid var(--line); border-radius: var(--radius-md); padding: 10px 12px; min-width: 0; }
+.nl-head { display: flex; align-items: center; gap: 8px; }
+.nl-head .switch { margin-inline-start: auto; }
+.nl-name { min-width: 0; overflow-wrap: anywhere; }
+.nl-url { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.nl-url code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; font-size: var(--fs-xs); }
+.nl-url button { flex: none; }
+.nl-nums { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 8px 0 0; }
+.nl-nums div { display: flex; align-items: baseline; gap: 6px; }
+.nl-nums dt { font-size: var(--fs-xs); color: var(--muted); }
+.nl-nums dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.nl-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.nl-tools { display: flex; gap: 2px; }
+.nl-tools button { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+.nl-add { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.nl-add input { flex: 1 1 160px; min-width: 0; }
+.nl-empty { margin: 0 0 12px; }

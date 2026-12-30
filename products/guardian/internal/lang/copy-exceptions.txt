@@ -1,0 +1,15 @@
+# lang key rule reason
+fa join no-way-back a step of opening a link; there is no menu to go back to, and the way on is «عضو شدم»
+en join no-way-back a step of opening a link; there is no menu to go back to, and the way on is "I've joined"
+fa robot no-way-back a step of opening a link; there is no menu to go back to
+en robot no-way-back a step of opening a link; there is no menu to go back to
+fa ready no-way-back the end of the link flow; its button leaves the bot
+en ready no-way-back the end of the link flow; its button leaves the bot
+fa cannot_verify no-way-back a step of opening a link; retry is the only thing to do
+en cannot_verify no-way-back a step of opening a link; retry is the only thing to do
+fa rate no-way-back a step of opening a link; retry is the only thing to do
+en rate no-way-back a step of opening a link; retry is the only thing to do
+fa try_later no-way-back a step of opening a link; retry is the only thing to do
+en try_later no-way-back a step of opening a link; retry is the only thing to do
+fa join_missing no-way-back a step of opening a link; there is no menu to go back to
+en join_missing no-way-back a step of opening a link; there is no menu to go back to

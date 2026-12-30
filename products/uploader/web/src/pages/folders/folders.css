@@ -1,0 +1,52 @@
+/* Folders (Lane F). Shared tokens only; nothing here sets a colour of its own. */
+.fo-list { list-style: none; margin: 0; padding: 0; }
+.fo-item + .fo-item, .fo-list .fo-list { border-top: 1px solid var(--line); }
+.fo-list .fo-list { border-top: 0; }
+.fo-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; padding-block: 4px; padding-inline: 8px 12px; border-top: 1px solid transparent; min-height: 52px; }
+.fo-item > .fo-row { border-bottom: 1px solid var(--line); }
+.fo-item:last-child > .fo-row:last-child { border-bottom: 0; }
+.fo-row.over { background: var(--accent-soft); box-shadow: inset 0 2px 0 var(--accent); }
+.fo-twist { width: 44px; min-height: 44px; padding: 0; justify-content: center; flex: none; }
+.fo-twist svg { width: 18px; height: 18px; }
+[dir='rtl'] .fo-twist .flip { transform: scaleX(-1); }
+.fo-toggle-spacer { display: none; }
+.fo-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
+.fo-grip { flex: none; display: grid; place-items: center; width: 28px; min-height: 44px; color: var(--muted); cursor: grab; touch-action: none; }
+.fo-grip:active { cursor: grabbing; }
+.fo-grip svg { width: 16px; height: 16px; }
+.fo-name { flex: 1 1 140px; min-width: 0; min-height: 44px; justify-content: flex-start; text-align: start; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.fo-name:focus-visible, .fo-twist:focus-visible, .fo-acts button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fo-ic { width: 18px; height: 18px; color: var(--accent); flex: none; }
+.fo-acts { display: inline-flex; align-items: center; gap: 2px; margin-inline-start: auto; flex: none; }
+.fo-acts button.icon { width: 40px; min-height: 40px; }
+.fo-acts button:disabled { opacity: 0.35; }
+.fo-count { font-variant-numeric: tabular-nums; min-width: 64px; justify-content: center; }
+.fo-sub { white-space: nowrap; }
+.fo-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.fo-menu .fo-pop { width: 230px; inset-inline-end: 0; }
+.fo-menu .fo-pop .menu-item:disabled { opacity: 0.4; }
+.fo-menu-only { display: none; }
+.fo-name.no-folder { cursor: default; display: flex; align-items: center; gap: 8px; }
+.fo-name.no-folder .fo-ic { color: var(--muted); }
+@media (max-width: 719px) {
+  .fo-inline, .fo-grip { display: none; }
+  .fo-menu-only { display: flex; }
+  .fo-sub { display: none; }
+  .fo-name { flex-basis: 0; }
+  .fo-row { flex-wrap: nowrap; }
+  .fo-count { min-width: 0; }
+}
+.fo-codes { display: grid; gap: 2px; padding: 4px 12px 10px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+.fo-code { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; min-height: 44px; }
+.fo-code code { direction: ltr; unicode-bidi: isolate; }
+.fo-code-title { flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; color: var(--text-2); }
+.fo-dialog { max-width: 480px; }
+.fo-dialog .notice { margin: 12px 0 0; }
+.fo-modes { border: 0; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.fo-modes legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
+.fo-mode { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; min-height: 44px; cursor: pointer; }
+.fo-mode input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+.fo-mode:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.fo-mode .hint { display: block; color: var(--muted); font-size: 13px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.fo-card .fo-path { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-bottom: 12px; font-size: 13.5px; color: var(--text-2); }

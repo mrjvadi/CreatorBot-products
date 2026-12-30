@@ -1,0 +1,28 @@
+// Persian for lane U1 content pages: folders, media archive, user uploads, broadcast.
+const fa: Record<string, string> = {
+  'Drag the handle or use the menu to reorder': 'برای ترتیب، دستگیره را بکشید یا از منو استفاده کنید',
+  'Expand all': 'باز کردن همه',
+  'Collapse all': 'بستن همه',
+  'More actions for {name}': 'کارهای بیشتر برای {name}',
+  '{n} series': '{n} سریال',
+  '{n} seasons': '{n} فصل',
+  '{n} folders': '{n} پوشه',
+  '{n} episodes': '{n} قسمت',
+  '{n} movies': '{n} فیلم',
+  'Movies in one place, with or without folders.': 'فیلم‌ها یک‌جا، با پوشه یا بدون پوشه.',
+  'Series, then seasons, then episodes.': 'سریال، بعد فصل، بعد قسمت‌ها.',
+  'Not created yet. Opening it creates the folder.': 'هنوز ساخته نشده. با باز کردن، پوشه ساخته می‌شود.',
+  'Movies': 'فیلم‌ها',
+  'Series': 'سریال‌ها',
+  'Seasons': 'فصل‌ها',
+  'Episodes': 'قسمت‌ها',
+  'Add the first episode to this season.': 'اولین قسمت را به این فصل اضافه کنید.',
+  'Add the first movie here.': 'اولین فیلم را این‌جا اضافه کنید.',
+  'Create the first series here.': 'اولین سریال را این‌جا بسازید.',
+  'Create the first season here.': 'اولین فصل را این‌جا بسازید.',
+  'Not configured': 'تنظیم نشده',
+  'Blocked people': 'افراد مسدود',
+  'You looked at it': 'دیده‌اید',
+  'Every file still waits for an admin to approve it.': 'هر فایل همچنان منتظر تأیید یک ادمین می‌ماند.',
+}
+export default fa

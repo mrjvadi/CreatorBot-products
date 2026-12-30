@@ -1,0 +1,38 @@
+/* Payments (Lane P / U1). Shared tokens only. */
+.sell-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; align-items: center; gap: 4px 14px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.sell-row:last-child { border-bottom: 0; }
+.sell-row.sub { grid-template-columns: 36px minmax(0, 1fr) auto auto; }
+.sell-main { min-width: 0; }
+.sell-row-title { font-weight: 600; overflow-wrap: anywhere; }
+.sell-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin-top: 2px; color: var(--muted); font-size: var(--fs-xs); }
+.sell-meta code { display: inline-block; max-inline-size: 100%; inline-size: auto; }
+.sell-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.sell-actions { display: flex; gap: 6px; align-items: center; justify-content: flex-end; min-inline-size: 36px; }
+.sell-row:not(.sub) .sell-actions { min-inline-size: 150px; }
+.sell-row:not(.sub) .sell-side { min-inline-size: 110px; }
+@media (max-width: 599px) {
+  .sell-row, .sell-row.sub { grid-template-columns: 36px minmax(0, 1fr) auto; }
+  .sell-actions { grid-column: 1 / -1; justify-content: flex-start; padding-block-start: 6px; }
+  .sell-row.sub .sell-actions { grid-column: auto; padding: 0; }
+  .sell-row:not(.sub) .sell-actions { min-inline-size: 0; }
+}
+.sell-plans { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.sell-plan.off { opacity: .85; }
+.sell-plan-head { display: flex; align-items: flex-start; gap: 8px; }
+.sell-plan-head h2 { margin-bottom: 4px; }
+.sell-tools { display: flex; align-items: center; gap: 4px; }
+.sell-tools .switch { margin-inline-end: 6px; gap: 8px; font-size: var(--fs-sm); }
+.sell-plan-price { margin-block-start: 10px; }
+.sell-plan-price strong { font-size: var(--fs-2xl); font-variant-numeric: tabular-nums; }
+.sell-method-head { display: flex; align-items: center; gap: 12px; }
+.sell-method-head h2 { margin-bottom: 4px; }
+.sell-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+@media (max-width: 599px) { .sell-form { grid-template-columns: 1fr; } }
+.sell-quota { max-inline-size: 120px; }
+.sell-dialog { max-width: 460px; }
+.sell-paywall .row { margin-top: 8px; }
+.sell-paywall select { min-height: 44px; }
+.sell-lifetime { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-block: 4px 12px; }
+.wallet-settings { display: grid; gap: 12px; }
+.wallet-settings .sell-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 12px; }
+

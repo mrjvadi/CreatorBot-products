@@ -1,0 +1,9 @@
+/* The platform bots panel's own styles. The kit's are already loaded. */
+.pb-back { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; text-decoration: none; }
+.pb-back svg { width: 16px; height: 16px; }
+.pb-note { margin: 0; color: var(--muted); font-size: var(--fs-sm); line-height: 1.7; }
+.pb-users { list-style: none; margin: 0; }
+.pb-users .meta { line-height: 1.7; }
+.pb-badge { margin-inline-start: 8px; }
+.pb-pager { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; font-size: var(--fs-sm); color: var(--muted); }
+.pb-pager span { margin-inline-end: auto; }

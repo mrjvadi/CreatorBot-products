@@ -1,0 +1,26 @@
+// Persian for the u1-system pages (status, backup, reports, audit, admins, settings, more).
+const fa: Record<string, string> = {
+  'Off for users': 'برای کاربران خاموش',
+  'Running': 'در حال کار',
+  'No signal': 'بدون سیگنال',
+  'Live': 'زنده',
+  'Bot is on for users': 'ربات برای کاربران روشن است',
+  'Turn it off and users get “temporarily off”. Admins keep working.': 'با خاموش‌کردن، کاربران «موقتاً خاموش» می‌بینند. ادمین‌ها کار می‌کنند.',
+  'Storage channel on': 'کانال ذخیره روشن',
+  'Storage channel off': 'کانال ذخیره خاموش',
+  'items have a copy in the storage channel': 'مورد در کانال ذخیره نسخه دارند',
+  'Copy coverage': 'پوشش نسخه‌ها',
+  'Last backup: {when}': 'آخرین پشتیبان: {when}',
+  'Copy details': 'جزئیات نسخه‌ها',
+  'For {n} files the bot could not read the saved copy (for example it is not yet an admin of the channel). They were not deleted.': 'برای {n} فایل، ربات نسخهٔ ذخیره‌شده را نتوانست بخواند (مثلاً هنوز ادمین کانال نیست). حذف نشده‌اند.',
+  'Search the log': 'جست‌وجو در گزارش',
+  '{n} rows': '{n} ردیف',
+  'Nothing matches': 'چیزی پیدا نشد',
+  'Action': 'عملیات',
+  'Target': 'هدف',
+  'Detail': 'جزئیات',
+  '{n} admins': '{n} ادمین',
+  'Preview': 'پیش‌نمایش',
+  'Backup and storage channel': 'پشتیبان و کانال ذخیره',
+}
+export default fa

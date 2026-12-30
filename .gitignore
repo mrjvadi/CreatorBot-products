@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+*.dump
+*.tsbuildinfo
+node_modules/
+dist/
+graphify-out/
+.cheapag/
+.vscode/
+.idea/
+/products/vpn/vpnd

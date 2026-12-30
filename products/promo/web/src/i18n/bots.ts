@@ -1,0 +1,26 @@
+// Persian for the bots and tags page.
+const dict: Record<string, string> = {
+  'The bots that show your buttons, and the tags that group them.': 'ربات‌هایی که دکمه‌هایتان را نشان می‌دهند و تگ‌هایی که گروه‌بندی‌شان می‌کنند.',
+  'You have no uploader or guardian bot yet': 'هنوز ربات آپلودر یا محافظی ندارید',
+  'Make one from the main panel, then come back here to connect it.': 'از پنل اصلی یکی بسازید، بعد برای وصل‌کردنش به اینجا برگردید.',
+  'Uploader bot': 'ربات آپلودر',
+  'Guardian bot': 'ربات محافظ',
+  'Last pulled the buttons': 'آخرین دریافت دکمه‌ها',
+  'Buttons on it now': 'دکمه‌های فعال روی آن',
+  'Disconnect {name}': 'قطع {name}',
+  'The bot stops asking this one for buttons and removes the ones it has. You can connect it again later.': 'ربات دیگر از این ربات دکمه نمی‌گیرد و دکمه‌هایی را که دارد برمی‌دارد. بعداً می‌توانید دوباره وصلش کنید.',
+  'Tags saved. They reach the bots within a minute.': 'تگ‌ها ذخیره شد. تا یک دقیقه روی ربات‌ها اثر می‌کند.',
+  'You have no tag yet. Make one below.': 'هنوز تگی ندارید. پایین‌تر یکی بسازید.',
+  'A tag groups bots, so one button can go to all of them: “films”, “music”.': 'تگ چند ربات را گروه می‌کند تا یک دکمه به همه‌شان برسد: «فیلم»، «موزیک».',
+  'New tag name': 'نام تگ تازه',
+  'No tag yet': 'هنوز تگی نیست',
+  'Rename the tag': 'تغییر نام تگ',
+  'New name': 'نام تازه',
+  'Delete the tag “{name}”?': 'تگ «{name}» حذف شود؟',
+  'Buttons aimed at this tag stop reaching those bots within a minute.': 'دکمه‌هایی که به این تگ می‌رسیدند تا یک دقیقه دیگر به آن ربات‌ها نمی‌رسند.',
+  'The member bot makes a named invite link for each button on each bot and counts the joins, so you see which bot brought whom.': 'ربات ممبر برای هر دکمه روی هر ربات یک لینک دعوت نام‌دار می‌سازد و عضویت‌ها را می‌شمارد؛ پس می‌بینید هر ربات چند نفر آورده است.',
+  'Connect it from the member bot’s own panel: open “Connected bots” there and connect this bot. Until then buttons work, but joins are not counted per bot.': 'از پنل خود ربات ممبر وصلش کنید: آنجا «ربات‌های وصل» را باز کنید و این ربات را وصل کنید. تا آن موقع دکمه‌ها کار می‌کنند ولی عضویت‌ها به تفکیک ربات شمرده نمی‌شوند.',
+  'Buttons keep working with their plain links, but joins are no longer counted per bot.': 'دکمه‌ها با لینک ساده کار می‌کنند، اما عضویت‌ها دیگر به تفکیک ربات شمرده نمی‌شوند.',
+  '{n} connected bots have a problem': '{n} ربات وصل مشکل دارد',
+}
+export default dict

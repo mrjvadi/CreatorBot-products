@@ -1,0 +1,25 @@
+// Persian for the guardian page redesign (links, bots, locks, texts, users, admins, settings).
+const dict: Record<string, string> = {
+  Steps: 'مراحل',
+  'Choose the bot': 'انتخاب ربات',
+  'Choose the codes': 'انتخاب کدها',
+  'Where to?': 'مقصد کجاست؟',
+  'Change bot': 'تغییر ربات',
+  'Open link': 'باز کردن لینک',
+  Active: 'فعال',
+  'Turn it off to pause this bot without removing it.': 'برای توقف موقت این ربات، بدون حذف آن، خاموشش کنید.',
+  'The guardian checks the locked channels; the uploader only sends the file.': 'محافظ عضویت کانال‌های قفل را چک می‌کند و آپلودر فقط فایل را می‌فرستد.',
+  'The uploader checks the locked channels itself; the guardian skips that check.': 'آپلودر خودش عضویت کانال‌های قفل را چک می‌کند و محافظ این چک را انجام نمی‌دهد.',
+  'Kind of bot': 'نوع ربات',
+  Edited: 'ویرایش‌شده',
+  Filter: 'فیلتر',
+  '{n} users': '{n} کاربر',
+  Status: 'وضعیت',
+  Note: 'یادداشت',
+  Actions: 'اقدام‌ها',
+  'Not verified': 'تأییدنشده',
+  'Extra checks before people get their file, and the health of the bot.': 'چک‌های اضافه پیش از دریافت فایل و وضعیت سلامت ربات.',
+  'Live signal from the running bot.': 'سیگنال زنده از ربات در حال اجرا.',
+  Language: 'زبان',
+}
+export default dict

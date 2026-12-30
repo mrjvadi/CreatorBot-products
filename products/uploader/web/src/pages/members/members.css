@@ -1,0 +1,7 @@
+/* Members (U1). Shared tokens only. */
+.mb-actions { gap: 2px; justify-content: flex-end; flex-wrap: nowrap; }
+td .mb-actions { justify-content: flex-start; }
+.mb-row { flex-wrap: wrap; }
+.mb-row .grow { flex: 1 1 160px; }
+.mb-row .title code { overflow-wrap: anywhere; }
+.mb-row .mb-actions { flex-basis: 100%; justify-content: flex-end; border-block-start: 1px solid var(--line); padding-block-start: 6px; }

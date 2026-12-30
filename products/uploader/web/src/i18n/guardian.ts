@@ -1,0 +1,32 @@
+// Persian for the guardian bot page («ربات محافظ») and the sentences its API answers with.
+const fa: Record<string, string> = {
+  'Guardian bot': 'ربات محافظ',
+  'Send users through a guardian bot first': 'کاربران اول از ربات محافظ بگذرند',
+  'A guardian bot checks people first, then sends them here with a one-time link.': 'ربات محافظ اول کاربر را بررسی می‌کند و بعد با یک لینک یک‌بارمصرف به این ربات می‌فرستد.',
+  'No guardian is connected': 'ربات محافظی وصل نیست',
+  'The connection is made from the guardian bot’s own panel: open it, choose this bot in “Connected bots” and press connect.': 'اتصال از پنل خودِ ربات محافظ انجام می‌شود: آن را باز کنید، در «ربات‌های وصل‌شده» همین ربات را انتخاب و «وصل کن» را بزنید.',
+  'Open the bots list': 'باز کردن فهرست ربات‌ها',
+  'Connected': 'وصل است',
+  'since {when}': 'از {when}',
+  'Everyone must pass the guardian': 'همه از محافظ رد شوند',
+  'Someone who opens this bot directly is sent to the guardian. You, as an admin, still get in.': 'کسی که مستقیم وارد این ربات شود به ربات محافظ فرستاده می‌شود. شما به‌عنوان ادمین همچنان وارد می‌شوید.',
+  'Both ways work: through the guardian, or by opening this bot directly.': 'هر دو راه باز است: از محافظ، یا مستقیم از همین ربات.',
+  'Where are the channels checked?': 'عضویت کانال‌ها کجا چک شود؟',
+  'In this bot': 'در آپلودر (همین ربات)',
+  'In the guardian': 'در محافظ',
+  'People who come through the guardian meet this bot’s channel locks here.': 'کسی که از محافظ می‌آید، قفل کانال‌های همین ربات را اینجا می‌بیند و چک می‌شود.',
+  'People who come through the guardian are not asked again here. Someone who opens this bot directly still sees its locks.': 'کسی که از محافظ می‌آید اینجا دوباره چک نمی‌شود. کسی که مستقیم وارد همین ربات شود، قفل‌ها را می‌بیند.',
+  'This is changed from the guardian’s panel, so both bots always agree.': 'این گزینه از پنل ربات محافظ عوض می‌شود تا هر دو ربات همیشه یکسان باشند.',
+  'Open the guardian’s panel': 'باز کردن پنل ربات محافظ',
+  'This bot’s name changed after the connection. Links keep working; connect again from the guardian’s panel to update it.': 'نامِ این ربات بعد از اتصال عوض شده. لینک‌ها همچنان کار می‌کنند؛ برای به‌روزرسانی، دوباره از پنل ربات محافظ وصل کنید.',
+  'Disconnect': 'جدا کردن',
+  'Disconnected': 'جدا شد',
+  'Disconnect the guardian?': 'ربات محافظ جدا شود؟',
+  'Links from @{name} stop working here and everyone can open this bot directly again. You can connect again from the guardian’s panel.': 'لینک‌های @{name} اینجا کار نمی‌کنند و همه دوباره می‌توانند مستقیم وارد این ربات شوند. هر وقت خواستید از پنل ربات محافظ دوباره وصل کنید.',
+  // answers of the API
+  'this guardian is not connected': 'این ربات محافظ وصل نیست',
+  'could not save the change': 'تغییر ذخیره نشد',
+  'could not disconnect': 'جدا کردن انجام نشد',
+  'could not read the guardians': 'فهرست ربات‌های محافظ خوانده نشد',
+}
+export default fa
