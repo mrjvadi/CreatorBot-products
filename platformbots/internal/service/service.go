@@ -3,15 +3,14 @@ package service
 import (
 	"context"
 	"crypto/ed25519"
-	"crypto/subtle"
 	"log/slog"
 	"net/http"
 	"time"
 
 	errorsv1 "github.com/mrjvadi/platform-contracts/errors/v1"
 	pbotv1 "github.com/mrjvadi/platform-contracts/pbot/v1"
+	"github.com/mrjvadi/platform-sdk-go/identity"
 	"github.com/mrjvadi/platform-sdk-go/natsx"
-	"github.com/mrjvadi/platform-sdk-go/servicekey"
 
 	"github.com/mrjvadi/products/kit/bottext"
 	"github.com/mrjvadi/products/kit/features"
@@ -26,7 +25,6 @@ const Queue = "platformbots"
 
 // Config is what the service needs besides its tenants.
 type Config struct {
-	Secret      string            // SERVICE_HMAC_SECRET: what the bots sign with
 	PlatformKey ed25519.PublicKey // verifies the hub's identity header
 	Admins      []int64           // PLATFORM_ADMINS
 	Words       *lang.Bundle
@@ -76,16 +74,16 @@ func New(c Config, stores map[string]*store.Store) (*Service, error) {
 	return s, nil
 }
 
-// authentic reports whether the caller is that bot.
-func (s *Service) authentic(bot string, c pbotv1.Caller) bool {
-	return c.ServiceID == pbotv1.Service(bot) &&
-		subtle.ConstantTimeCompare([]byte(c.ServiceKey), []byte(servicekey.Derive(s.c.Secret, c.ServiceID))) == 1
+// authentic reports whether the verified signer is that bot
+// (signed transport identity, LAW-SECCLOSE-01).
+func (s *Service) authentic(ctx context.Context, bot string, c pbotv1.Caller) bool {
+	return c.ServiceID == pbotv1.Service(bot) && identity.Matches(ctx, c.ServiceID)
 }
 
 // config is the state of every switch of one bot.
 func (s *Service) config(ctx context.Context, bot string, c pbotv1.Caller) (pbotv1.ConfigReply, bool) {
 	t, ok := s.tenants[bot]
-	if !ok || !s.authentic(bot, c) {
+	if !ok || !s.authentic(ctx, bot, c) {
 		return pbotv1.ConfigReply{}, false
 	}
 	// Read the rows here: a failure must not answer with defaults and reopen
@@ -118,7 +116,7 @@ func (s *Service) config(ctx context.Context, bot string, c pbotv1.Caller) (pbot
 
 func (s *Service) seen(ctx context.Context, bot string, m pbotv1.Seen) {
 	t, ok := s.tenants[bot]
-	if !ok || m.User <= 0 || !s.authentic(bot, m.Caller) {
+	if !ok || m.User <= 0 || !s.authentic(ctx, bot, m.Caller) {
 		return
 	}
 	if err := t.store.Seen(ctx, m.User, s.c.Now()); err != nil {

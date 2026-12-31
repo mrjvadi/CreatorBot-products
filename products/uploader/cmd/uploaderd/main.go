@@ -194,7 +194,7 @@ func run(log *slog.Logger) int {
 	}
 	log.Info("telegram", "bot", me.Username, "id", me.ID)
 
-	conn, err := natsx.Connect(inst.NATSURL, "uploader/"+inst.InstanceID, log, natsx.WithEnvAuth())
+	conn, err := natsx.Connect(inst.NATSURL, "uploader/"+inst.InstanceID, log, natsx.WithEnvAuth(), natsx.WithEnvIdentity())
 	if err != nil {
 		log.Error("nats", "err", err)
 		if errors.Is(err, natsx.ErrAuthConfig) {

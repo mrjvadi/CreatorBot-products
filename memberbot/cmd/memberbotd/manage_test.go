@@ -63,7 +63,7 @@ func TestABotAddedFromThePanelWorksSurvivesARestartAndIsRemovedOnlyWhenConfirmed
 	api.token, api.pendingFirst = addable, adminUpdate
 	cfg := managedConfig(t, url, api.srv.URL)
 	_, stop := start(t, cfg)
-	conn := dial(t, url)
+	conn := dialAs(t, url, "panel")
 
 	view := func() memberv1.PoolReply {
 		return query[memberv1.PoolRequest, memberv1.PoolReply](t, conn, memberv1.SubjAdminPool, memberv1.PoolRequest{Caller: "panel"})
@@ -135,7 +135,7 @@ func TestARefusedTokenIsNotStored(t *testing.T) {
 	api := newBotAPI(t)
 	api.token, api.badToken = addable, true
 	start(t, managedConfig(t, url, api.srv.URL))
-	conn := dial(t, url)
+	conn := dialAs(t, url, "panel")
 	_, err := call[memberv1.PoolAddRequest, memberv1.PoolActionReply](t, conn, memberv1.SubjAdminPoolAdd,
 		memberv1.PoolAddRequest{Caller: "panel", Actor: 5, Token: addable})
 	if errorsv1.Reason(err) != memberv1.ReasonTokenRejected {
@@ -151,7 +151,7 @@ func TestWithoutADatabaseThePoolCannotBeChanged(t *testing.T) {
 	url := broker(t)
 	api := newBotAPI(t)
 	start(t, natsConfig(url, api.srv.URL))
-	conn := dial(t, url)
+	conn := dialAs(t, url, "panel")
 	v := query[memberv1.PoolRequest, memberv1.PoolReply](t, conn, memberv1.SubjAdminPool, memberv1.PoolRequest{Caller: "panel"})
 	if v.Manageable {
 		t.Fatal("manageable without a database")

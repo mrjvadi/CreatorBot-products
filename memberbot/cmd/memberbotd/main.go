@@ -69,7 +69,7 @@ func serveAll(parent context.Context, cfg config, log *slog.Logger) error {
 		defer db.Close()
 	}
 
-	conn, err := natsx.Connect(cfg.NATSURL, "memberbotd/"+version, log, natsx.WithEnvAuth())
+	conn, err := natsx.Connect(cfg.NATSURL, "memberbotd/"+version, log, natsx.WithEnvAuth(), natsx.WithEnvIdentity())
 	if err != nil {
 		return err
 	}

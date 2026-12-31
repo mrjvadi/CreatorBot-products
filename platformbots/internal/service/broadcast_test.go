@@ -94,7 +94,7 @@ func served(t *testing.T) (*rig, pbotcast.Calls) {
 	if err := r.s.Serve(connect("platformbots")); err != nil {
 		t.Fatal(err)
 	}
-	return r, pbotcast.NATS(connect("walletbot"), pbotv1.Wallet, "secret")
+	return r, pbotcast.NATS(connect("walletbot"), pbotv1.Wallet)
 }
 
 // drive is one life of the bot's send loop.
@@ -303,7 +303,7 @@ func TestSwitchPauseAndStopHoldTheSending(t *testing.T) {
 
 func TestOnlyTheBotItselfTakesItsBroadcasts(t *testing.T) {
 	r := setup(t)
-	for _, c := range []pbotv1.Caller{caller(pbotv1.Ads), {ServiceID: pbotv1.Service(pbotv1.Wallet), ServiceKey: "no"}} {
+	for _, c := range []pbotv1.Caller{caller(pbotv1.Ads), {ServiceID: pbotv1.Service(pbotv1.Wallet)}} {
 		if _, ok := r.s.claim(context.Background(), pbotv1.Wallet, pbotv1.BroadcastClaim{Caller: c, Op: pbotv1.OpRunning}); ok {
 			t.Fatal("claimed", c.ServiceID)
 		}

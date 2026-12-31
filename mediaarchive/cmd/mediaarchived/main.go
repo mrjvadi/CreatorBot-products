@@ -79,13 +79,13 @@ func run(parent context.Context, cfg config, log *slog.Logger) error {
 	if err := seed(ctx, st, cfg, log); err != nil {
 		return err
 	}
-	conn, err := natsx.Connect(cfg.NATSURL, "mediaarchived/"+version, log, natsx.WithEnvAuth())
+	conn, err := natsx.Connect(cfg.NATSURL, "mediaarchived/"+version, log, natsx.WithEnvAuth(), natsx.WithEnvIdentity())
 	if err != nil {
 		return err
 	}
 	defer conn.Close()
 
-	caller := tg.NATSCaller{Conn: conn, Caller: tgagentv1.Caller{ServiceID: cfg.CallerID, ServiceKey: cfg.CallerKey}}
+	caller := tg.NATSCaller{Conn: conn, Caller: tgagentv1.Caller{ServiceID: cfg.CallerID}}
 	tgFor := func(account string) pipeline.Telegram { return tg.Account{C: caller, Name: account} }
 	worker := pipeline.NewWorker(st, tgFor, cfg.Pipeline, time.Now, log)
 	if err := api.New(st, cfg.Key, time.Now, log).Register(conn); err != nil { //nolint:contextcheck // a handler gets its context from the bus

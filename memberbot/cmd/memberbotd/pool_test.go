@@ -7,8 +7,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nats-io/nats.go"
-
 	memberv1 "github.com/mrjvadi/platform-contracts/member/v1"
 	"github.com/mrjvadi/platform-sdk-go/natsx"
 )
@@ -32,7 +30,7 @@ func TestABadTokenInThePoolDoesNotStopTheOthersAndIsReportedUnhealthy(t *testing
 	cfg := natsConfig(url, api.srv.URL)
 	cfg.BotToken, cfg.Tokens = "", []string{refusedToken, token}
 	start(t, cfg)
-	conn := dial(t, url)
+	conn := dialAs(t, url, "panel")
 
 	// The good bot answers.
 	var view memberv1.PoolReply
@@ -45,13 +43,13 @@ func TestABadTokenInThePoolDoesNotStopTheOthersAndIsReportedUnhealthy(t *testing
 	if len(view.Bots) != 2 || view.Bots[0].Healthy || !view.Bots[1].Healthy || view.Bots[1].Username != "b" {
 		t.Fatalf("pool view %+v", view)
 	}
-	got, err := ask(conn, "ads", -1001, 11)
+	got, err := ask(dial(t, url), "ads", -1001, 11)
 	if err != nil || !got.Member {
 		t.Fatalf("the good bot must still answer: %+v %v", got, err)
 	}
 
 	// Only the healthy bot is suggested, and no token is in any answer.
-	sug := query[memberv1.SuggestRequest, memberv1.SuggestReply](t, conn, memberv1.SubjSuggest, memberv1.SuggestRequest{Caller: "ads"})
+	sug := query[memberv1.SuggestRequest, memberv1.SuggestReply](t, dial(t, url), memberv1.SubjSuggest, memberv1.SuggestRequest{Caller: "ads"})
 	if len(sug.Bots) != 1 || sug.Bots[0].Username != "b" || sug.Bots[0].AddURL != memberv1.AddURL("b") {
 		t.Fatalf("suggest %+v", sug)
 	}
@@ -65,18 +63,17 @@ func TestBeingMadeAdminCoversTheChatAndTellsAdsAtOnce(t *testing.T) {
 	api := newBotAPI(t)
 	api.pendingFirst = adminUpdate
 	events := make(chan memberv1.StandingChanged, 4)
-	listener := dial(t, url)
-	if _, err := listener.Raw().Subscribe(memberv1.SubjStandingChanged, func(m *nats.Msg) {
+	listener := dialAs(t, url, "ads")
+	if err := listener.Subscribe(memberv1.SubjStandingChanged, func(_ context.Context, data []byte) {
 		var ev memberv1.StandingChanged
-		if json.Unmarshal(m.Data, &ev) == nil {
+		if json.Unmarshal(data, &ev) == nil {
 			events <- ev
 		}
 	}); err != nil {
 		t.Fatal(err)
 	}
-	_ = listener.Raw().Flush()
+
 	start(t, natsConfig(url, api.srv.URL))
-	conn := dial(t, url)
 
 	select {
 	case ev := <-events:
@@ -86,11 +83,11 @@ func TestBeingMadeAdminCoversTheChatAndTellsAdsAtOnce(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("no standing event")
 	}
-	st := query[memberv1.StandingRequest, memberv1.StandingReply](t, conn, memberv1.SubjStanding, memberv1.StandingRequest{Caller: "ads", ChatID: -1007})
+	st := query[memberv1.StandingRequest, memberv1.StandingReply](t, dial(t, url), memberv1.SubjStanding, memberv1.StandingRequest{Caller: "ads", ChatID: -1007})
 	if !st.Covered || len(st.Bots) != 1 || !st.Bots[0].Admin || !st.Bots[0].CanInvite {
 		t.Fatalf("standing %+v", st)
 	}
-	none := query[memberv1.StandingRequest, memberv1.StandingReply](t, conn, memberv1.SubjStanding, memberv1.StandingRequest{Caller: "ads", ChatID: -1009999})
+	none := query[memberv1.StandingRequest, memberv1.StandingReply](t, dial(t, url), memberv1.SubjStanding, memberv1.StandingRequest{Caller: "ads", ChatID: -1009999})
 	if none.Covered {
 		t.Fatalf("an unseen chat is covered: %+v", none)
 	}

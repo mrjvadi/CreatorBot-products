@@ -38,10 +38,9 @@ type config struct {
 	DatabaseURL string
 	Box         *secretbox.Box
 
-	// PlatformKey and ServiceKey turn on posting through helpers
-	// (SPEC-POSTER.md): the panel's public key and this service's creator key.
+	// PlatformKey turns on posting through helpers (SPEC-POSTER.md): the
+	// panel's public key. This service's own identity is its signing key.
 	PlatformKey ed25519.PublicKey
-	ServiceKey  string
 
 	HealthAddr string
 	Instance   string
@@ -65,7 +64,7 @@ func loadConfig() (config, error) {
 	if c.Box, err = secretbox.FromEnv("MEMBERBOT_TOKEN_KEY"); err != nil {
 		return config{}, fmt.Errorf("config: MEMBERBOT_TOKEN_KEY: %w", err)
 	}
-	if c.PlatformKey, c.ServiceKey, err = loadPosterKeys(); err != nil {
+	if c.PlatformKey, err = loadPosterKey(); err != nil {
 		return config{}, err
 	}
 	if c.PollUpdates, err = envBool("POLL_UPDATES", true); err != nil {
@@ -115,19 +114,17 @@ func loadConfig() (config, error) {
 	return c, nil
 }
 
-// loadPosterKeys reads what posting through helpers needs. Both or neither:
-// with only one the feature could not work, and saying so beats a silent off.
-func loadPosterKeys() (ed25519.PublicKey, string, error) {
+// loadPosterKey reads the panel public key posting through helpers needs.
+func loadPosterKey() (ed25519.PublicKey, error) {
 	raw := strings.TrimSpace(os.Getenv("PLATFORM_PUBLIC_KEY"))
-	service := strings.TrimSpace(os.Getenv("MEMBERBOT_SERVICE_KEY"))
-	if raw == "" && service == "" {
-		return nil, "", nil
+	if raw == "" {
+		return nil, nil
 	}
 	key, err := hex.DecodeString(raw)
-	if err != nil || len(key) != ed25519.PublicKeySize || service == "" {
-		return nil, "", fmt.Errorf("config: posting through helpers needs both PLATFORM_PUBLIC_KEY (hex Ed25519) and MEMBERBOT_SERVICE_KEY")
+	if err != nil || len(key) != ed25519.PublicKeySize {
+		return nil, fmt.Errorf("config: PLATFORM_PUBLIC_KEY must be a hex Ed25519 public key")
 	}
-	return key, service, nil
+	return key, nil
 }
 
 // readConnection reads who the bots are and where Telegram is.

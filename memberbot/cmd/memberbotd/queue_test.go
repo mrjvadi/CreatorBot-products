@@ -15,14 +15,14 @@ import (
 func TestAnEventIsDoneOnlyWhenAdsAnswersForIt(t *testing.T) {
 	url := broker(t)
 	connect := func(name string) *natsx.Conn {
-		c, err := natsx.Connect(url, name, quiet())
+		c, err := natsx.Connect(url, name, quiet(), identityOption(name))
 		if err != nil {
 			t.Fatal(err)
 		}
 		t.Cleanup(c.Close)
 		return c
 	}
-	send := outbox.Request(connect("memberbot").Raw())
+	send := outbox.Request(connect("memberbot"))
 	ctx := context.Background()
 	if err := send(ctx, "evt.test.none", []byte(`{}`)); err == nil || errors.Is(err, outbox.ErrLater) {
 		t.Fatalf("nobody listening: %v", err)

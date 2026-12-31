@@ -149,7 +149,7 @@ func (s *Service) Start(ctx context.Context) (wait func()) {
 // through.
 func (s *Service) gate(ctx context.Context, bot string, req pbotv1.GateRequest) (pbotv1.GateReply, bool) {
 	t, ok := s.tenants[bot]
-	if !ok || req.User <= 0 || !s.authentic(bot, req.Caller) {
+	if !ok || req.User <= 0 || !s.authentic(ctx, bot, req.Caller) {
 		return pbotv1.GateReply{}, false
 	}
 	open := pbotv1.GateReply{Open: true, Items: []pbotv1.GateItem{}}

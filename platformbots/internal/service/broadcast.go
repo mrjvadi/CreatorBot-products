@@ -154,7 +154,7 @@ func (s *Service) broadcastRoutes(mux *http.ServeMux, t tenant) {
 // claim answers a bot's send loop.
 func (s *Service) claim(ctx context.Context, bot string, req pbotv1.BroadcastClaim) (pbotv1.BroadcastClaimReply, bool) {
 	t, ok := s.tenants[bot]
-	if !ok || !s.authentic(bot, req.Caller) {
+	if !ok || !s.authentic(ctx, bot, req.Caller) {
 		return pbotv1.BroadcastClaimReply{}, false
 	}
 	reply, err := t.messages.work(ctx, req, func() (bool, error) {
@@ -203,7 +203,7 @@ func (m *messages) work(ctx context.Context, req pbotv1.BroadcastClaim, on func(
 // settle takes a bot's report.
 func (s *Service) settle(ctx context.Context, bot string, req pbotv1.BroadcastSettle) (pbotv1.BroadcastSettleReply, bool) {
 	t, ok := s.tenants[bot]
-	if !ok || !s.authentic(bot, req.Caller) {
+	if !ok || !s.authentic(ctx, bot, req.Caller) {
 		return pbotv1.BroadcastSettleReply{}, false
 	}
 	if err := t.messages.report(ctx, req); err != nil {

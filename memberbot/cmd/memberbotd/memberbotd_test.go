@@ -179,6 +179,7 @@ func ask(conn *natsx.Conn, caller string, chat, user int64) (memberv1.CheckReply
 // start runs the real wiring and waits until /readyz answers.
 func start(t *testing.T, cfg config) (healthURL string, stop func() error) {
 	t.Helper()
+	setServiceIdentity(t, "memberbot")
 	cfg.HealthAddr = fmt.Sprintf("127.0.0.1:%d", freePort(t))
 	cfg.Instance = "test-1"
 	ctx, cancel := context.WithCancel(context.Background())
@@ -220,9 +221,11 @@ func natsConfig(url, base string) config {
 	}}
 }
 
-func dial(t *testing.T, url string) *natsx.Conn {
+func dial(t *testing.T, url string) *natsx.Conn { return dialAs(t, url, "ads") }
+
+func dialAs(t *testing.T, url, id string) *natsx.Conn {
 	t.Helper()
-	c, err := natsx.Connect(url, "caller", quiet(), natsx.WithTimeout(3*time.Second))
+	c, err := natsx.Connect(url, "caller", quiet(), natsx.WithTimeout(3*time.Second), identityOption(id))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -302,7 +305,7 @@ func TestOverNATSACallerOverItsQuotaGetsResourceExhausted(t *testing.T) {
 	cfg := natsConfig(url, newBotAPI(t).srv.URL)
 	cfg.Checker.CallerRate, cfg.Checker.CallerBurst = 0.01, 2
 	start(t, cfg)
-	conn := dial(t, url)
+	conn := dialAs(t, url, "inst_noisy")
 
 	var refused error
 	for i := 0; i < 5 && refused == nil; i++ {
@@ -311,7 +314,7 @@ func TestOverNATSACallerOverItsQuotaGetsResourceExhausted(t *testing.T) {
 	if errorsv1.CodeOf(refused) != errorsv1.CodeResourceExhausted {
 		t.Fatalf("got %v", refused)
 	}
-	if _, err := ask(conn, "inst_quiet", -1001, 11); err != nil {
+	if _, err := ask(dialAs(t, url, "inst_quiet"), "inst_quiet", -1001, 11); err != nil {
 		t.Fatalf("another caller is unaffected: %v", err)
 	}
 }

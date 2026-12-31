@@ -6,8 +6,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nats-io/nats.go"
-
 	memberv1 "github.com/mrjvadi/platform-contracts/member/v1"
 	publisherv1 "github.com/mrjvadi/platform-contracts/publisher/v1"
 	"github.com/mrjvadi/platform-sdk-go/natsx"
@@ -22,16 +20,16 @@ func TestAChannelAdminIsRegisteredAndThenServedPostsAndLinksOverNATS(t *testing.
 	api := newBotAPI(t)
 	api.pendingFirst = channelAdminUpdate
 	seen := make(chan publisherv1.ChatSeen, 2)
-	listener := dial(t, url)
-	if _, err := listener.Raw().Subscribe(publisherv1.SubjChatSeen, func(m *nats.Msg) {
+	listener := dialAs(t, url, "ads")
+	if err := listener.Subscribe(publisherv1.SubjChatSeen, func(_ context.Context, data []byte) {
 		var e publisherv1.ChatSeen
-		if json.Unmarshal(m.Data, &e) == nil {
+		if json.Unmarshal(data, &e) == nil {
 			seen <- e
 		}
 	}); err != nil {
 		t.Fatal(err)
 	}
-	_ = listener.Raw().Flush()
+
 	start(t, natsConfig(url, api.srv.URL))
 	conn := dial(t, url)
 

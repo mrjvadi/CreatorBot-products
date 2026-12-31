@@ -38,9 +38,9 @@ func TestAPosterBotPostsForAProductAndTheMemberRoleStaysAsItWas(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cfg.PlatformKey, cfg.ServiceKey = pub, "k"
+	cfg.PlatformKey = pub
 	_, stop := start(t, cfg)
-	conn := dial(t, url)
+	conn := dialAs(t, url, "panel")
 	fakeCreator(t, conn)
 
 	view := func() memberv1.PoolReply {

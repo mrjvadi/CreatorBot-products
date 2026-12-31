@@ -9,7 +9,7 @@ import (
 
 func TestConfigTakesThePlatformKeyAsTheProductsDoAndNeedsAnAdmin(t *testing.T) {
 	pub, _, _ := ed25519.GenerateKey(rand.Reader)
-	env := map[string]string{"DATABASE_URL": "d", "NATS_URL": "n", "SERVICE_HMAC_SECRET": "s",
+	env := map[string]string{"DATABASE_URL": "d", "NATS_URL": "n",
 		"PLATFORM_PUBLIC_KEY": hex.EncodeToString(pub), "PLATFORM_ADMINS": "1, 2"}
 	get := func(k string) string { return env[k] }
 	c, err := loadConfig(get)

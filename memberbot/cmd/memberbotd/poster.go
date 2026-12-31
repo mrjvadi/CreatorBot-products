@@ -35,7 +35,7 @@ func newPoster(rn *runner, db *store.Store, conn *natsx.Conn, cfg config, log *s
 		return nil
 	}
 	return poster.New(poster.Service{Store: db, Fleet: helpers{rn}, Log: log, Key: cfg.PlatformKey,
-		Creator: owners{conn: conn, caller: creatorv1.Caller{ServiceID: serviceID, ServiceKey: cfg.ServiceKey}}})
+		Creator: owners{conn: conn, caller: creatorv1.Caller{ServiceID: serviceID}}})
 }
 
 // helpers are the pool's healthy poster bots.

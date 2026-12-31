@@ -170,7 +170,7 @@ unset PRODUCT_MIGRATE_DSN
 
 ```sh
 set -a; . ./.env; set +a
-printf 'MEMBERBOT_SERVICE_KEY=%s\n' "$(python3 -c 'import hmac,hashlib,os;print(hmac.new(os.environ["SERVICE_HMAC_SECRET"].encode(),b"memberbot",hashlib.sha256).hexdigest())')" >> .env
+printf 'MEMBERBOT_SERVICE_KEY=%s\n' "$(python3 -c 'import hmac,hashlib,os;print(hmac.new(os.environ["SERVICE_SIGNING_KEY + SERVICE_PUBLIC_KEYS (per-service Ed25519 identity, LAW-SECCLOSE-01; the old shared secret is removed)"].encode(),b"memberbot",hashlib.sha256).hexdigest())')" >> .env
 ```
 
    `PLATFORM_PUBLIC_KEY` و `MEMBERBOT_SERVICE_KEY` را به `environment` سرویس `memberbotd` در compose

@@ -15,7 +15,7 @@ import (
 // openQueue opens the durable queue next to the publisher snapshots. A state
 // directory that cannot be used costs durability, not the membership checks.
 func openQueue(cfg config, conn *natsx.Conn, log *slog.Logger) *outbox.Outbox {
-	o := outbox.Options{Send: outbox.Request(conn.Raw()), Log: log}
+	o := outbox.Options{Send: outbox.Request(conn), Log: log}
 	if cfg.PublisherStateDir != "" {
 		o.Path = filepath.Join(cfg.PublisherStateDir, "outbox.jsonl")
 	}

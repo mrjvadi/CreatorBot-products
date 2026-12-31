@@ -42,7 +42,7 @@ docker compose up -d platformbotsd paneld
 `backup.sh` پایگاه `platformbots` را اگر ساخته شده باشد خودش پشتیبان می‌گیرد.
 
 ## متغیرها
-platformbotsd: `DATABASE_URL`، `NATS_URL`، `NATS_NKEY_SEED(_FILE)`، `SERVICE_HMAC_SECRET`،
+platformbotsd: `DATABASE_URL`، `NATS_URL`، `NATS_NKEY_SEED(_FILE)`، `SERVICE_SIGNING_KEY + SERVICE_PUBLIC_KEYS (per-service Ed25519 identity, LAW-SECCLOSE-01; the old shared secret is removed)`،
 `PLATFORM_PUBLIC_KEY` (در compose از `PRODUCT_PLATFORM_KEY`)، `PLATFORM_ADMINS`، `ADMIN_ADDR`، `HEALTH_ADDR`؛ مهاجرت
 `PRODUCT_MIGRATE_DSN`. paneld: `PLATFORMBOTS_ADMIN_URL`.
 

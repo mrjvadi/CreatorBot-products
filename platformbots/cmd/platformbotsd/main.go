@@ -48,16 +48,16 @@ func main() {
 }
 
 type config struct {
-	dsn, natsURL, secret, adminAddr, healthAddr string
-	key                                         []byte
-	admins                                      []int64
-	box                                         *secretbox.Box
-	telegramAPI                                 string
+	dsn, natsURL, adminAddr, healthAddr string
+	key                                 []byte
+	admins                              []int64
+	box                                 *secretbox.Box
+	telegramAPI                         string
 }
 
 func loadConfig(get func(string) string) (config, error) {
 	c := config{
-		dsn: get("DATABASE_URL"), natsURL: get("NATS_URL"), secret: get("SERVICE_HMAC_SECRET"),
+		dsn: get("DATABASE_URL"), natsURL: get("NATS_URL"),
 		adminAddr: get("ADMIN_ADDR"), healthAddr: get("HEALTH_ADDR"),
 	}
 	c.telegramAPI = get("TELEGRAM_API_URL")
@@ -67,7 +67,7 @@ func loadConfig(get func(string) string) (config, error) {
 	if c.healthAddr == "" {
 		c.healthAddr = ":8098"
 	}
-	for name, v := range map[string]string{"DATABASE_URL": c.dsn, "NATS_URL": c.natsURL, "SERVICE_HMAC_SECRET": c.secret} {
+	for name, v := range map[string]string{"DATABASE_URL": c.dsn, "NATS_URL": c.natsURL} {
 		if strings.TrimSpace(v) == "" {
 			return c, fmt.Errorf("config: %s is required", name)
 		}
@@ -132,7 +132,7 @@ func serve(log *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-	conn, err := natsx.Connect(cfg.natsURL, "platformbots/"+version, log, natsx.WithEnvAuth())
+	conn, err := natsx.Connect(cfg.natsURL, "platformbots/"+version, log, natsx.WithEnvAuth(), natsx.WithEnvIdentity())
 	if err != nil {
 		return err
 	}
@@ -143,7 +143,7 @@ func serve(log *slog.Logger) error {
 		return err
 	}
 	defer closeTokens()
-	svc, err := service.New(service.Config{Secret: cfg.secret, PlatformKey: cfg.key, Admins: cfg.admins, Words: words, Log: log,
+	svc, err := service.New(service.Config{PlatformKey: cfg.key, Admins: cfg.admins, Words: words, Log: log,
 		Pool: pool, Tokens: botTokens}, stores)
 	if err != nil {
 		return err

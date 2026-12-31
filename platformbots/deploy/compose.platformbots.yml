@@ -22,7 +22,6 @@ services:
     environment:
       NATS_URL: nats://cb-nats:4222
       DATABASE_URL: postgres://platformbots_svc:${PLATFORMBOTS_DB_PASSWORD:?see platformbots/README.md}@postgres:5432/platformbots?sslmode=disable
-      SERVICE_HMAC_SECRET: ${SERVICE_HMAC_SECRET}
       PLATFORM_PUBLIC_KEY: ${PRODUCT_PLATFORM_KEY:?the platform public key, as the products get it}
       PLATFORM_ADMINS: ${PLATFORM_ADMINS}
       # Opens the tokens the operator saves for the platform's bots; empty = nothing can be saved.

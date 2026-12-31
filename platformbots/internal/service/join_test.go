@@ -140,7 +140,7 @@ func TestABotHearsTheServiceOverNATS(t *testing.T) {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	bot := pbot.Connect(ctx, connect("walletbot"), pbotv1.Wallet, "secret", nil, quiet)
+	bot := pbot.Connect(ctx, connect("walletbot"), pbotv1.Wallet, nil, quiet)
 	if bot.On(pbotv1.KeyTransfer) || !bot.On(pbotv1.KeyForceJoin) {
 		t.Fatal("the bot did not hear the switches")
 	}

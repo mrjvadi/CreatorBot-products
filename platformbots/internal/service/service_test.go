@@ -20,7 +20,6 @@ import (
 	memberv1 "github.com/mrjvadi/platform-contracts/member/v1"
 	panelv1 "github.com/mrjvadi/platform-contracts/panel/v1"
 	pbotv1 "github.com/mrjvadi/platform-contracts/pbot/v1"
-	"github.com/mrjvadi/platform-sdk-go/servicekey"
 	"github.com/mrjvadi/products/kit/pgstore/testdb"
 
 	"github.com/mrjvadi/platformbots/internal/lang"
@@ -100,7 +99,7 @@ func setup(t *testing.T) *rig {
 
 func caller(bot string) pbotv1.Caller {
 	id := pbotv1.Service(bot)
-	return pbotv1.Caller{ServiceID: id, ServiceKey: servicekey.Derive("secret", id)}
+	return pbotv1.Caller{ServiceID: id}
 }
 
 // call asks the page API of bot as user, signed for the instance signedFor.
