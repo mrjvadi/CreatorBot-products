@@ -11,9 +11,16 @@ import (
 // is kept by the platform's backup, which dumps the whole database. This fails
 // if the database leaves the list or the dump starts choosing tables.
 func TestThePlatformBackupDumpsTheWholeDatabase(t *testing.T) {
-	raw, err := os.ReadFile("../../../../devstack/deploy-prod/backup.sh")
+	// backup.sh lives in the platform (CreatorBot) repo, not this one; point
+	// PLATFORM_BACKUP_SH at it to run this check. Without it there is nothing
+	// here to verify, so skip loudly instead of failing on a missing sibling.
+	path := os.Getenv("PLATFORM_BACKUP_SH")
+	if path == "" {
+		path = "../../../../devstack/deploy-prod/backup.sh"
+	}
+	raw, err := os.ReadFile(path)
 	if err != nil {
-		t.Fatal(err)
+		t.Skipf("platform backup script not available (%s): set PLATFORM_BACKUP_SH", path)
 	}
 	list := regexp.MustCompile(`(?m)^DBS="([^"]*)"`).FindStringSubmatch(string(raw))
 	if list == nil || !strings.Contains(" "+list[1]+" ", " guardian ") {
