@@ -22,7 +22,11 @@ func linkKey(req memberv1.LinkCreateRequest) string {
 	if !req.ExpiresAt.IsZero() {
 		exp = req.ExpiresAt.Unix()
 	}
-	return strconv.FormatInt(req.ChatID, 10) + "|" + req.Name + "|" + strconv.FormatInt(exp, 10)
+	join := "0"
+	if req.CreatesJoinRequest {
+		join = "1" // a plain link must never answer a join-request ask, or the reverse
+	}
+	return strconv.FormatInt(req.ChatID, 10) + "|" + req.Name + "|" + strconv.FormatInt(exp, 10) + "|" + join
 }
 
 func (a *Agent) linkMade(key string) (string, bool) {

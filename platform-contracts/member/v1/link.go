@@ -32,6 +32,10 @@ type LinkCreateRequest struct {
 	Name   string `json:"name"`
 	// ExpiresAt, when set, makes Telegram stop accepting the link then.
 	ExpiresAt time.Time `json:"expires_at,omitempty"`
+	// CreatesJoinRequest makes the one shared campaign link of
+	// LAW-ADS-LINK-01: joining asks first, and the member-bot approves only
+	// a request the ads service matched to a signed click intent.
+	CreatesJoinRequest bool `json:"creates_join_request,omitempty"`
 }
 
 // Validate checks the request.

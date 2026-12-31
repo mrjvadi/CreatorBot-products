@@ -16,7 +16,7 @@ import (
 
 // Allowed are the update kinds asked for. chat_member is never sent unless it
 // is named here.
-var Allowed = []string{"my_chat_member", "chat_member", "message", "callback_query"}
+var Allowed = []string{"my_chat_member", "chat_member", "message", "callback_query", "chat_join_request"}
 
 // Source is getUpdates; *tg.Client satisfies it.
 type Source interface {
@@ -34,6 +34,13 @@ type Sink interface {
 type Extras interface {
 	OnMessage(tg.Message)
 	OnCallback(tg.CallbackQuery)
+}
+
+// JoinRequests is what a sink may also take: chat_join_request updates
+// through a shared campaign link (LAW-ADS-LINK-01). Telegram never sends
+// them unless named in Allowed.
+type JoinRequests interface {
+	OnChatJoinRequest(tg.ChatJoinRequest)
 }
 
 // Poller runs the loop.
@@ -139,6 +146,9 @@ func (p *Poller) apply(u tg.Update) {
 	}
 	if u.ChatMember != nil {
 		p.Sink.OnChatMember(*u.ChatMember)
+	}
+	if x, ok := p.Sink.(JoinRequests); ok && u.ChatJoinRequest != nil {
+		x.OnChatJoinRequest(*u.ChatJoinRequest)
 	}
 	if x, ok := p.Sink.(Extras); ok {
 		if u.Message != nil {

@@ -702,8 +702,9 @@ func (b *Bot) tryPassword(ctx context.Context, chatID, user int64, st pendingSta
 // joinKeyboard builds the buttons for the chats still to join.
 //
 // Renter's chats get their link from settings (lock.<chat>); sponsored chats
-// from the sponsor client — and that URL is used exactly as given, because it
-// is the per-instance invite link the join is credited through.
+// from the sponsor client. A shared-link slot's button is a callback that
+// records the click intent before showing the campaign's one link
+// (LAW-ADS-LINK-01); a legacy slot's URL is used exactly as given.
 func (b *Bot) joinKeyboard(ctx context.Context, chats []int64, slug code.Slug) *tg.InlineKeyboardMarkup {
 	kb := &tg.InlineKeyboardMarkup{}
 	ads := b.adByChat(ctx)
@@ -713,8 +714,14 @@ func (b *Bot) joinKeyboard(ctx context.Context, chats []int64, slug code.Slug) *
 		if a, ok := ads[chat]; ok && url == "" {
 			title, url, style = adButton(a).Text, a.URL, a.Style // an ad's URL carries its attribution: used as given
 		}
+		shared := ""
 		if s, ok := b.sponsored.Lookup(chat); ok {
 			title, url, style = s.Title, s.JoinURL, ""
+			if s.SharedLink {
+				// One shared link for all bots (LAW-ADS-LINK-01): the button
+				// records the click intent first, then shows the link.
+				shared = sponsorJoinData(s.CampaignID, chat)
+			}
 		}
 		if url == "" {
 			// A required chat with no link is a renter configuration gap.
@@ -722,7 +729,11 @@ func (b *Bot) joinKeyboard(ctx context.Context, chats []int64, slug code.Slug) *
 			b.log.Warn("required chat has no join link", "chat", chat)
 			continue
 		}
-		kb.InlineKeyboard = append(kb.InlineKeyboard, []tg.InlineKeyboardButton{{Text: title, URL: url, Style: style}})
+		if shared != "" {
+			kb.InlineKeyboard = append(kb.InlineKeyboard, []tg.InlineKeyboardButton{{Text: title, CallbackData: shared, Style: style}})
+		} else {
+			kb.InlineKeyboard = append(kb.InlineKeyboard, []tg.InlineKeyboardButton{{Text: title, URL: url, Style: style}})
+		}
 	}
 	kb.InlineKeyboard = append(kb.InlineKeyboard, []tg.InlineKeyboardButton{
 		{Text: b.label(ctx, "btn.joined"), CallbackData: "check:" + string(slug)},
@@ -747,6 +758,8 @@ func (b *Bot) handleCallback(ctx context.Context, q *tg.CallbackQuery) {
 	}
 	data := q.Data
 	switch {
+	case strings.HasPrefix(data, sponsorJoinPrefix):
+		b.pressSponsorJoin(ctx, q)
 	case strings.HasPrefix(data, "check:"):
 		var once sync.Once
 		ack := func(text string) {

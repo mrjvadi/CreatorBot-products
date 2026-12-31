@@ -76,7 +76,7 @@ func (b *Bot) ReplyForTest(ctx context.Context, chat int64, text string, kb *tg.
 // CallbackPrefixes lists every callback prefix the bot routes: the registered
 // table plus the core's "check:".
 func CallbackPrefixes() []string {
-	out := []string{"check:"}
+	out := []string{"check:", sponsorJoinPrefix}
 	for p := range callbackRoutes {
 		out = append(out, p)
 	}

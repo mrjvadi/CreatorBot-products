@@ -32,6 +32,8 @@ type Telegram interface {
 	DeleteMessage(ctx context.Context, chatID, messageID int64) error
 	CreateChatInviteLink(ctx context.Context, chatID int64, o tg.InviteLinkOpts) (tg.ChatInviteLink, error)
 	RevokeChatInviteLink(ctx context.Context, chatID int64, link string) (tg.ChatInviteLink, error)
+	ApproveChatJoinRequest(ctx context.Context, chatID, userID int64) error
+	DeclineChatJoinRequest(ctx context.Context, chatID, userID int64) error
 	AnswerCallbackQuery(ctx context.Context, id, text string, alert bool) error
 	EditMessageReplyMarkup(ctx context.Context, chatID, messageID int64, keyboard *tg.InlineKeyboardMarkup) error
 }
@@ -73,6 +75,7 @@ type Options struct {
 	Sleep     func(ctx context.Context, d time.Duration) // nil: real
 	Log       *slog.Logger
 	Username  func() string // the bot's @username, without "@"; nil or "" when unknown
+	Decide    Decider       // ads' join-request decision; nil leaves requests pending
 	StatePath string        // "" keeps state in memory only
 }
 
@@ -115,6 +118,7 @@ type Agent struct {
 	pub    Publisher
 	joins  Durable
 	covers func(context.Context, int64) bool
+	decide Decider
 	name   func() string
 	now    func() time.Time
 	sleep  func(context.Context, time.Duration)
@@ -129,6 +133,7 @@ type Agent struct {
 	asks     map[int]*askRec
 	askSeq   int
 	attr     map[int64]map[int64]attrRec // advertiser chat → user → link
+	joinSeen map[string]struct{}         // join requests already decided (replay guard)
 	links    map[string]linkRec          // link requests already answered
 	dirty    bool
 }
@@ -136,7 +141,7 @@ type Agent struct {
 // New builds an agent and loads its snapshot when StatePath is set.
 func New(o Options) *Agent {
 	a := &Agent{
-		id: o.ID, tg: o.TG, pub: o.Pub, joins: o.Joins, covers: o.Covers, name: o.Username, now: o.Now, sleep: o.Sleep, log: o.Log, path: o.StatePath,
+		id: o.ID, tg: o.TG, pub: o.Pub, joins: o.Joins, covers: o.Covers, decide: o.Decide, name: o.Username, now: o.Now, sleep: o.Sleep, log: o.Log, path: o.StatePath,
 		channels: map[int64]Channel{}, posts: map[string]postRec{}, asks: map[int]*askRec{}, attr: map[int64]map[int64]attrRec{},
 		links: map[string]linkRec{},
 	}

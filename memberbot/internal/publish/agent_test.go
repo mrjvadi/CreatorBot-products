@@ -39,6 +39,8 @@ type fakeTG struct {
 	revokeErr error
 	toasts    []string
 	stripped  []int64
+	approved  []int64
+	declined  []int64
 }
 
 func (f *fakeTG) GetChatMemberCount(context.Context, int64) (int, error) {
@@ -585,4 +587,18 @@ func TestStateSurvivesARestartChannelsPostKeysAsksAndAttribution(t *testing.T) {
 	if len(r.pub.take(publisherv1.SubjAskAnswer)) != 1 || len(r.pub.take(publisherv1.SubjJoin)) != 2 {
 		t.Fatal("open ask or attribution lost across the restart")
 	}
+}
+
+func (f *fakeTG) ApproveChatJoinRequest(_ context.Context, _, user int64) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.approved = append(f.approved, user)
+	return nil
+}
+
+func (f *fakeTG) DeclineChatJoinRequest(_ context.Context, _, user int64) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.declined = append(f.declined, user)
+	return nil
 }

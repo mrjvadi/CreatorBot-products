@@ -99,8 +99,8 @@ func TestThePollerAsksForTheTwoChatMemberKindsAndAcknowledgesWithTheOffset(t *te
 	if calls[0].offset != 0 || calls[1].offset != 12 || calls[2].offset != 12 {
 		t.Fatalf("offsets %+v: the next offset is the last id seen plus one", calls)
 	}
-	if len(calls[0].allowed) != 4 || calls[0].allowed[0] != "my_chat_member" || calls[0].allowed[1] != "chat_member" ||
-		calls[0].allowed[2] != "message" || calls[0].allowed[3] != "callback_query" {
+	if len(calls[0].allowed) != 5 || calls[0].allowed[0] != "my_chat_member" || calls[0].allowed[1] != "chat_member" ||
+		calls[0].allowed[2] != "message" || calls[0].allowed[3] != "callback_query" || calls[0].allowed[4] != "chat_join_request" {
 		t.Fatalf("allowed = %v", calls[0].allowed)
 	}
 	if len(snk.mine) != 1 || len(snk.them) != 1 {
@@ -173,20 +173,21 @@ func TestCancellingTheContextStopsTheLoop(t *testing.T) {
 
 type extraSink struct {
 	sink
-	msgs, cbs int
+	msgs, cbs, joins int
 }
 
-func (e *extraSink) OnMessage(tg.Message)        { e.msgs++ }
-func (e *extraSink) OnCallback(tg.CallbackQuery) { e.cbs++ }
+func (e *extraSink) OnMessage(tg.Message)                 { e.msgs++ }
+func (e *extraSink) OnCallback(tg.CallbackQuery)          { e.cbs++ }
+func (e *extraSink) OnChatJoinRequest(tg.ChatJoinRequest) { e.joins++ }
 
 func TestMessagesAndButtonPressesReachASinkThatTakesThemAndNoOtherSink(t *testing.T) {
-	ups := []tg.Update{{UpdateID: 1, Message: &tg.Message{}}, {UpdateID: 2, CallbackQuery: &tg.CallbackQuery{}}}
+	ups := []tg.Update{{UpdateID: 1, Message: &tg.Message{}}, {UpdateID: 2, CallbackQuery: &tg.CallbackQuery{}}, {UpdateID: 3, ChatJoinRequest: &tg.ChatJoinRequest{}}}
 	src := &script{steps: []step{{ups: ups}, {ups: nil}}}
 	ex := &extraSink{}
 	var waits []time.Duration
 	run(t, src, ex, &waits, func() bool { return len(src.snapshot()) >= 3 })
-	if ex.msgs != 1 || ex.cbs != 1 {
-		t.Fatalf("extras %d %d", ex.msgs, ex.cbs)
+	if ex.msgs != 1 || ex.cbs != 1 || ex.joins != 1 {
+		t.Fatalf("extras %d %d %d", ex.msgs, ex.cbs, ex.joins)
 	}
 	src2 := &script{steps: []step{{ups: ups}, {ups: nil}}}
 	plain := &sink{}

@@ -279,8 +279,9 @@ func setup(t *testing.T) *rig {
 
 // fakeReporter records what the bot tells the platform.
 type fakeReporter struct {
-	mu     sync.Mutex
-	events []sponsorv1.MembershipEvent
+	mu      sync.Mutex
+	events  []sponsorv1.MembershipEvent
+	intents []sponsorv1.JoinIntent
 }
 
 func (f *fakeReporter) Publish(_ context.Context, subject string, payload any) error {
@@ -288,6 +289,9 @@ func (f *fakeReporter) Publish(_ context.Context, subject string, payload any) e
 	defer f.mu.Unlock()
 	if e, ok := payload.(sponsorv1.MembershipEvent); ok && subject == sponsorv1.SubjMembership {
 		f.events = append(f.events, e)
+	}
+	if e, ok := payload.(sponsorv1.JoinIntent); ok && subject == sponsorv1.SubjJoinIntent {
+		f.intents = append(f.intents, e)
 	}
 	return nil
 }

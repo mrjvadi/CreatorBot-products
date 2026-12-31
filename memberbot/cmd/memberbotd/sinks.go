@@ -35,6 +35,12 @@ func (f fanSink) OnChatMember(u tg.ChatMemberUpdated) {
 	}
 }
 
+func (f fanSink) OnChatJoinRequest(r tg.ChatJoinRequest) {
+	if f.bot.Member() {
+		f.agent.OnChatJoinRequest(r)
+	}
+}
+
 func (f fanSink) OnMessage(m tg.Message) {
 	if f.bot.Member() {
 		f.agent.OnMessage(m)

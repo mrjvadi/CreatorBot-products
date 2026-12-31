@@ -171,7 +171,7 @@ func (h *Hub) CreateLink(ctx context.Context, req memberv1.LinkCreateRequest) (m
 	a := as[0]
 	var l tg.ChatInviteLink
 	err := a.call(ctx, func(c context.Context) (e error) {
-		l, e = a.tg.CreateChatInviteLink(c, req.ChatID, tg.InviteLinkOpts{Name: req.Name, ExpireAt: req.ExpiresAt})
+		l, e = a.tg.CreateChatInviteLink(c, req.ChatID, tg.InviteLinkOpts{Name: req.Name, ExpireAt: req.ExpiresAt, CreatesJoinRequest: req.CreatesJoinRequest})
 		return e
 	})
 	if err != nil {

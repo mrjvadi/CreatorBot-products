@@ -11,6 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	memberv1 "github.com/mrjvadi/platform-contracts/member/v1"
 	"github.com/mrjvadi/platform-sdk-go/natsx"
 	"github.com/mrjvadi/platform-sdk-go/tg"
 
@@ -236,7 +237,12 @@ type publisherWiring struct {
 func (w publisherWiring) agentFor(pb poolBot, id int64, log *slog.Logger) *publish.Agent {
 	idText := strconv.FormatInt(id, 10)
 	o := publish.Options{ID: idText, TG: pb.client, Pub: w.conn, Joins: w.joins, Log: log,
-		Covers: pb.bot.Covers, Username: pb.bot.Username}
+		Covers: pb.bot.Covers, Username: pb.bot.Username,
+		// Ads decides shared-link join requests (LAW-ADS-LINK-01); until it
+		// serves the subject every request stays pending, never approved.
+		Decide: func(ctx context.Context, req memberv1.JoinDecideRequest) (memberv1.JoinDecision, error) {
+			return natsx.Request[memberv1.JoinDecideRequest, memberv1.JoinDecision](ctx, w.conn, memberv1.SubjJoinDecide, req)
+		}}
 	if w.stateDir != "" {
 		o.StatePath = filepath.Join(w.stateDir, "publisher-"+idText+".json")
 	}
