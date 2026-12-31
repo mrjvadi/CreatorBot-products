@@ -61,37 +61,43 @@ func (a *Agent) OnChatJoinRequest(r tg.ChatJoinRequest) {
 		return
 	}
 
-	// Remember before executing: a replay during the Telegram call must not
-	// approve or decline the same request a second time.
+	acted := true
+	switch dec.Action {
+	case memberv1.JoinApprove:
+		acted = a.actOnJoinRequest(req, dec, a.tg.ApproveChatJoinRequest)
+	case memberv1.JoinDecline:
+		acted = a.actOnJoinRequest(req, dec, a.tg.DeclineChatJoinRequest)
+	default: // pending: for the advertiser, earns nothing
+		a.log.Info("join request left pending", "bot", a.id, "chat", req.ChatID, "reason", dec.Reason)
+	}
+	if !acted {
+		// Telegram refused the approve/decline (the bot lost its rights,
+		// say): the request is not remembered, so a redelivered update
+		// asks ads again — its recorded decision replays — and retries,
+		// instead of a counted join nobody was let in for.
+		return
+	}
 	a.mu.Lock()
 	if len(a.joinSeen) >= joinSeenCap {
 		clear(a.joinSeen)
 	}
 	a.joinSeen[key] = struct{}{}
 	a.mu.Unlock()
-
-	switch dec.Action {
-	case memberv1.JoinApprove:
-		a.actOnJoinRequest(req, dec, a.tg.ApproveChatJoinRequest)
-	case memberv1.JoinDecline:
-		a.actOnJoinRequest(req, dec, a.tg.DeclineChatJoinRequest)
-	default: // pending: for the advertiser, earns nothing
-		a.log.Info("join request left pending", "bot", a.id, "chat", req.ChatID, "reason", dec.Reason)
-	}
 }
 
 func (a *Agent) actOnJoinRequest(req memberv1.JoinDecideRequest, dec memberv1.JoinDecision,
-	fn func(ctx context.Context, chatID, userID int64) error) {
+	fn func(ctx context.Context, chatID, userID int64) error) bool {
 	ctx, cancel := context.WithTimeout(context.Background(), callTimeout)
 	defer cancel()
 	err := a.call(ctx, func(c context.Context) error { return fn(c, req.ChatID, req.UserID) })
 	if err != nil {
 		a.log.Warn("acting on a join request failed", "bot", a.id, "chat", req.ChatID,
 			"action", string(dec.Action), "campaign", dec.CampaignID, "err", err)
-		return
+		return false
 	}
 	a.log.Info("join request decided", "bot", a.id, "chat", req.ChatID,
 		"action", string(dec.Action), "campaign", dec.CampaignID, "reason", dec.Reason)
+	return true
 }
 
 // joinDecideRequest copies a Telegram request into the contract, refusing

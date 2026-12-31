@@ -26,21 +26,22 @@ type sent struct {
 }
 
 type fakeTG struct {
-	mu        sync.Mutex
-	count     int
-	countErr  []error // consumed one per call
-	sends     []sent
-	sendErr   error
-	nextMsg   int64
-	deleted   []int64
-	deleteErr error
-	links     []tg.InviteLinkOpts
-	revoked   []string
-	revokeErr error
-	toasts    []string
-	stripped  []int64
-	approved  []int64
-	declined  []int64
+	mu         sync.Mutex
+	count      int
+	countErr   []error // consumed one per call
+	sends      []sent
+	sendErr    error
+	nextMsg    int64
+	deleted    []int64
+	deleteErr  error
+	links      []tg.InviteLinkOpts
+	revoked    []string
+	revokeErr  error
+	toasts     []string
+	stripped   []int64
+	approved   []int64
+	approveErr error
+	declined   []int64
 }
 
 func (f *fakeTG) GetChatMemberCount(context.Context, int64) (int, error) {
@@ -592,6 +593,9 @@ func TestStateSurvivesARestartChannelsPostKeysAsksAndAttribution(t *testing.T) {
 func (f *fakeTG) ApproveChatJoinRequest(_ context.Context, _, user int64) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if f.approveErr != nil {
+		return f.approveErr
+	}
 	f.approved = append(f.approved, user)
 	return nil
 }

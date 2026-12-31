@@ -126,3 +126,25 @@ func TestNoDeciderFailureOrInvalidDecisionLeavesPending(t *testing.T) {
 		t.Fatalf("approved %v declined %v: all must stay pending", f.approved, f.declined)
 	}
 }
+
+// If Telegram refuses the approve, the same update redelivered retries it:
+// the decision replays from ads and the person is let in, once.
+func TestAFailedApproveIsRetriedOnRedelivery(t *testing.T) {
+	decides := 0
+	a, f := joinAgent(func(context.Context, memberv1.JoinDecideRequest) (memberv1.JoinDecision, error) {
+		decides++
+		return memberv1.JoinDecision{Action: memberv1.JoinApprove, CampaignID: 7, AttributionID: "a1"}, nil
+	})
+	f.approveErr = errors.New("bot is not an admin")
+	r := joinRequest(systemLink(), 42)
+	a.OnChatJoinRequest(r)
+	if len(f.approved) != 0 {
+		t.Fatalf("approved %v despite the failure", f.approved)
+	}
+	f.approveErr = nil
+	a.OnChatJoinRequest(r)
+	a.OnChatJoinRequest(r) // after success, a replay never approves twice
+	if decides != 2 || len(f.approved) != 1 {
+		t.Fatalf("decides %d approved %v", decides, f.approved)
+	}
+}
