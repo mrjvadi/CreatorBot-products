@@ -1,0 +1,25 @@
+{
+  "slug": "digital-shop",
+  "kind": "bot",
+  "host_slugs": [],
+  "name_fa": "فروشگاه کالای دیجیتال",
+  "name_en": "Digital Shop",
+  "desc_fa": "فروش کالای دیجیتال با تحویل خودکار؛ اشتراک ماهانه.",
+  "desc_en": "Digital goods shop with automatic delivery; monthly subscription.",
+  "disclosure_fa": "",
+  "disclosure_en": "",
+  "sellable": false,
+  "price_set": false,
+  "plans": [
+    {
+      "tier": "free",
+      "monthly_ton_nano": 0,
+      "ads_on_free_tier": true
+    },
+    {
+      "tier": "pro",
+      "monthly_ton_nano": 0,
+      "ads_on_free_tier": false
+    }
+  ]
+}

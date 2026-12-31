@@ -12,6 +12,19 @@ Source for the product bots and supporting services of [CreatorBot](https://gith
 | Media archive | [mediaarchive](mediaarchive) |
 | Platform bots | [platformbots](platformbots) |
 | Membership checker | [memberbot](memberbot) |
+| Channel post | [products/channel-post](products/channel-post) |
+| Paid subscription | [products/paid-subscription](products/paid-subscription) |
+| Giveaway | [products/giveaway](products/giveaway) |
+| Shop support | [products/shop-support](products/shop-support) |
+| Anonymous inbox (module only, never sold standalone) | [products/anonymous-chat](products/anonymous-chat) |
+| AI credit | [products/ai-credit](products/ai-credit) |
+| Digital shop | [products/digital-shop](products/digital-shop) |
+| Downloader | [products/downloader](products/downloader) |
+| Music bot | [products/music-bot](products/music-bot) |
+| PVME | [products/pvme](products/pvme) |
+| Shared wiring for the bots above | [products/platformwiring](products/platformwiring) |
+
+The 10 bots above are not sellable yet (Sellable=false, PriceSet=false) until their P0s close and the owner sets prices. Their fake-data demos exist only behind the `demo` build tag with an explicit demo env/flag on loopback.
 
 Shared dependencies live in [platform-contracts](platform-contracts), [platform-sdk-go](platform-sdk-go), [products/kit](products/kit) and [products/webkit](products/webkit). Keep this layout for local Go module replacements and frontend imports.
 

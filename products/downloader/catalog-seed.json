@@ -1,0 +1,25 @@
+{
+  "slug": "downloader",
+  "kind": "bot",
+  "host_slugs": [],
+  "name_fa": "ربات دانلودر",
+  "name_en": "Downloader Bot",
+  "desc_fa": "دانلود رسانه عمومی با سهمیه؛ اشتراک ماهانه.",
+  "desc_en": "Public media downloader with quota; monthly subscription.",
+  "disclosure_fa": "",
+  "disclosure_en": "",
+  "sellable": false,
+  "price_set": false,
+  "plans": [
+    {
+      "tier": "free",
+      "monthly_ton_nano": 0,
+      "ads_on_free_tier": true
+    },
+    {
+      "tier": "pro",
+      "monthly_ton_nano": 0,
+      "ads_on_free_tier": false
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "slug": "anonymous-chat",
+  "kind": "module",
+  "host_slugs": [
+    "channel-post",
+    "shop-support"
+  ],
+  "name_fa": "صندوق پیام ناشناس (ماژول داخل ربات میزبان)",
+  "name_en": "Anonymous Inbox (module inside a host bot)",
+  "desc_fa": "فقط قابلیت داخل ربات کانال/پشتیبانی؛ چت مستقل فروخته نمی‌شود.",
+  "desc_en": "Only a feature inside a channel/support bot; no standalone chat is sold.",
+  "disclosure_fa": "",
+  "disclosure_en": "",
+  "plans": [
+    {
+      "tier": "free",
+      "monthly_ton_nano": 0,
+      "ads_on_free_tier": true
+    },
+    {
+      "tier": "pro",
+      "monthly_ton_nano": 0,
+      "ads_on_free_tier": false
+    },
+    {
+      "tier": "business",
+      "monthly_ton_nano": 0,
+      "ads_on_free_tier": false
+    }
+  ],
+  "sellable": false,
+  "price_set": false
+}

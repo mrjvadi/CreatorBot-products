@@ -1,0 +1,30 @@
+{
+  "slug": "channel-post",
+  "kind": "bot",
+  "host_slugs": [],
+  "name_fa": "مدیریت کانال و پست",
+  "name_en": "Channel Post Manager",
+  "desc_fa": "ساخت، زمان‌بندی و انتشار پست کانال؛ اشتراک ماهانه، رایگان با تبلیغ پلتفرم.",
+  "desc_en": "Create, schedule and publish channel posts; monthly subscription, free tier with platform ads.",
+  "disclosure_fa": "",
+  "disclosure_en": "",
+  "plans": [
+    {
+      "tier": "free",
+      "monthly_ton_nano": 0,
+      "ads_on_free_tier": true
+    },
+    {
+      "tier": "pro",
+      "monthly_ton_nano": 0,
+      "ads_on_free_tier": false
+    },
+    {
+      "tier": "business",
+      "monthly_ton_nano": 0,
+      "ads_on_free_tier": false
+    }
+  ],
+  "sellable": false,
+  "price_set": false
+}

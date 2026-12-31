@@ -1,0 +1,25 @@
+{
+  "slug": "music-bot",
+  "kind": "bot",
+  "host_slugs": [],
+  "name_fa": "ربات موسیقی",
+  "name_en": "Music Bot",
+  "desc_fa": "آرشیو مرکزی و خصوصی موسیقی با جستجوی صوتی؛ اشتراک ماهانه.",
+  "desc_en": "Central and private music archive with voice search; monthly subscription.",
+  "disclosure_fa": "",
+  "disclosure_en": "",
+  "sellable": false,
+  "price_set": false,
+  "plans": [
+    {
+      "tier": "free",
+      "monthly_ton_nano": 0,
+      "ads_on_free_tier": true
+    },
+    {
+      "tier": "pro",
+      "monthly_ton_nano": 0,
+      "ads_on_free_tier": false
+    }
+  ]
+}

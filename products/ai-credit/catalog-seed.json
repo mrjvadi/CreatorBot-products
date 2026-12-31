@@ -1,0 +1,25 @@
+{
+  "slug": "ai-credit",
+  "kind": "bot",
+  "host_slugs": [],
+  "name_fa": "ربات هوش مصنوعی اعتباری",
+  "name_en": "AI Credit Bot",
+  "desc_fa": "اعتبار هوش مصنوعی با اشتراک ماهانه؛ انقضای اعتبار 90 روزه پیش از خرید اعلام می‌شود.",
+  "desc_en": "AI credit with a monthly subscription; 90-day credit expiry is disclosed before purchase.",
+  "disclosure_fa": "",
+  "disclosure_en": "",
+  "sellable": false,
+  "price_set": false,
+  "plans": [
+    {
+      "tier": "free",
+      "monthly_ton_nano": 0,
+      "ads_on_free_tier": true
+    },
+    {
+      "tier": "pro",
+      "monthly_ton_nano": 0,
+      "ads_on_free_tier": false
+    }
+  ]
+}

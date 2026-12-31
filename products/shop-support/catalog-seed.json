@@ -1,0 +1,30 @@
+{
+  "slug": "shop-support",
+  "kind": "bot",
+  "host_slugs": [],
+  "name_fa": "فروشگاه و پشتیبانی",
+  "name_en": "Shop and Support",
+  "desc_fa": "فروشگاه تلگرامی و تیکت پشتیبانی؛ پول سفارش مستقیم به فروشنده از kit/payments، درآمد پلتفرم فقط اشتراک ماهانه.",
+  "desc_en": "Telegram shop and support tickets; order money goes directly to the seller via kit/payments, platform revenue is only the monthly subscription.",
+  "disclosure_fa": "",
+  "disclosure_en": "",
+  "plans": [
+    {
+      "tier": "free",
+      "monthly_ton_nano": 0,
+      "ads_on_free_tier": true
+    },
+    {
+      "tier": "pro",
+      "monthly_ton_nano": 0,
+      "ads_on_free_tier": false
+    },
+    {
+      "tier": "business",
+      "monthly_ton_nano": 0,
+      "ads_on_free_tier": false
+    }
+  ],
+  "sellable": false,
+  "price_set": false
+}

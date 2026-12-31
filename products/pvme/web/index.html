@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PVME</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--tg-theme-bg-color,#0f1621);color:var(--tg-theme-text-color,#fff)}
+header{padding:14px 16px;font-size:20px;font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button{background:var(--tg-theme-button-color,#2aabee);color:var(--tg-theme-button-text-color,#fff);border:0;border-radius:12px;padding:10px 14px;font-size:15px;cursor:pointer}
+button.ghost{background:rgba(127,127,127,.25);color:inherit}
+button.danger{background:#c62828;color:#fff}
+button.primary{background:var(--tg-theme-button-color,#2aabee);color:var(--tg-theme-button-text-color,#fff)}
+input,textarea,select{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit;font-size:16px}
+#app{display:grid;grid-template-columns:360px 1fr;min-height:100dvh}
+#list{border-inline-end:1px solid rgba(127,127,127,.3);padding:12px}
+.chat{padding:14px;border-radius:16px;margin:8px 0;background:rgba(127,127,127,.14);cursor:pointer;overflow-wrap:anywhere}
+.chat b{font-size:17px}.badge{background:#e53935;color:#fff;border-radius:999px;padding:2px 8px;font-size:13px}
+.meta{opacity:.75;font-size:14px;overflow-wrap:anywhere}
+#thread{display:flex;flex-direction:column;padding:12px;gap:10px}
+#msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:82%;padding:12px 14px;border-radius:18px;background:rgba(127,127,127,.2);overflow-wrap:anywhere;white-space:pre-wrap}
+.msg.owner{align-self:flex-start;background:var(--tg-theme-button-color,#2aabee);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.card{background:rgba(127,127,127,.14);border-radius:16px;padding:14px;margin:10px 0;overflow-wrap:anywhere}
+@media(max-width:768px){#app{grid-template-columns:1fr}#thread{display:none}#app.open #list{display:none}#app.open #thread{display:flex}}
+</style></head><body>
+<div id="app">
+<section id="list"><header>PVME <span class="meta" id="me"></span>
+<button class="ghost" onclick="toggleLang()">fa/en</button>
+<button class="ghost" onclick="showAdmin()" id="adminBtn" data-i18n="adminPanel">پنل ادمین</button></header>
+<input id="q" placeholder="جستجو" oninput="loadChats()">
+<div class="row" style="margin:10px 0">
+<button class="ghost" onclick="filter='' ;loadChats()" data-i18n="all">همه</button>
+<button class="ghost" onclick="filter='unread';loadChats()" data-i18n="unread">نخوانده</button>
+<button class="ghost" onclick="filter='pinned';loadChats()" data-i18n="pinned">پین‌شده</button>
+<button class="ghost" onclick="filter='banned';loadChats()" data-i18n="blocked">مسدود</button></div>
+<div id="chats"></div><div id="admin"></div></section>
+<section id="thread"><header><button class="ghost" onclick="back()" data-i18n="back">‹ بازگشت</button><span id="title"></span></header>
+<div id="profile" class="card"></div><div id="msgs"></div>
+<div class="row"><input id="text" placeholder="پیام را بنویسید"><button onclick="send()" data-i18n="send">ارسال</button></div>
+<div class="row">
+<button class="danger" onclick="act('ban',true)" data-i18n="block">مسدود کردن</button>
+<button class="ghost" onclick="act('ban',false)" data-i18n="unblock">رفع مسدودی</button>
+<button class="ghost" onclick="act('pin',true)" data-i18n="pin">پین چت</button>
+<button class="ghost" onclick="warn()" data-i18n="warn">اخطار</button></div>
+<div class="row"><input id="label" placeholder="برچسب"><button class="ghost" onclick="label()">+</button>
+<input id="note" placeholder="یادداشت"><button class="ghost" onclick="note()" data-i18n="saveNote">ثبت</button></div>
+</section></div>
+<script>
+const tg=window.Telegram&&Telegram.WebApp; if(tg){tg.ready();tg.expand();}
+let filter='',current=0,lang='fa',settings=null,isAdmin=false;
+function headers(){const h={'Content-Type':'application/json'};
+ if(tg&&tg.initData)h['X-Init-Data']=tg.initData;
+async function api(p,m,b){const r=await fetch(p,{method:m||'GET',headers:headers(),body:b?JSON.stringify(b):undefined});
+ if(!r.ok)throw new Error((await r.json()).error||r.status); return r.json();}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const I18N={fa:{adminPanel:'پنل ادمین',all:'همه',unread:'نخوانده',pinned:'پین‌شده',blocked:'مسدود',send:'ارسال',saveNote:'ثبت یادداشت',back:'‹ بازگشت',block:'مسدود کردن',unblock:'رفع مسدودی',pin:'پین چت',warn:'اخطار',search:'جستجو',message:'پیام را بنویسید',label:'برچسب',note:'یادداشت',empty:'هنوز چتی نیست. وقتی مشتری پیام بدهد، اینجا می‌آید.',loadError:'چت‌ها بارگذاری نشد. اتصال را بررسی کنید و دوباره تلاش کنید.',retry:'تلاش دوباره'},
+en:{adminPanel:'Admin panel',all:'All',unread:'Unread',pinned:'Pinned',blocked:'Blocked',send:'Send',saveNote:'Save note',back:'‹ Back',block:'Block',unblock:'Unblock',pin:'Pin chat',warn:'Warn',search:'Search',message:'Write a message',label:'Label',note:'Note',empty:'No chats yet. When a customer writes, it appears here.',loadError:'Chats could not load. Check the connection and try again.',retry:'Try again'}};
+function applyLang(){const t=I18N[lang];document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t[el.dataset.i18n]||el.textContent});
+ q.placeholder=t.search;text.placeholder=t.message;document.getElementById('label').placeholder=t.label;document.getElementById('note').placeholder=t.note;}
+function toggleLang(){lang=lang==='fa'?'en':'fa';document.documentElement.lang=lang;
+ document.documentElement.dir=lang==='fa'?'rtl':'ltr';applyLang();loadChats();}
+async function loadMe(){const me=await api('/api/me');settings=me.settings;
+ document.getElementById('me').textContent=(me.is_owner?'Admin ':'')+me.user_id;
+ isAdmin=!!me.is_admin; if(!me.is_admin){document.querySelectorAll('#thread .row').forEach((el,i)=>{if(i>0)el.style.display='none'});document.getElementById('adminBtn').style.display='none';document.getElementById('list').style.display='none';openChat(me.user_id,'PVME');}}
+async function loadChats(){try{const cs=await api('/api/chats?filter='+filter+'&q='+encodeURIComponent(q.value));
+ chats.innerHTML=cs.map(c=>`<div class="chat" data-id="${c.customer_id}" data-name="${esc(c.user.name)}">
+ <b>${c.pinned?'📌 ':''}${esc(c.user.name||c.customer_id)}</b> ${c.unread?`<span class="badge">${c.unread}</span>`:''}
+ <div class="meta">@${esc(c.user.username)} · ${c.msg_count} پیام · ${esc((c.labels||[]).join(', '))}${c.banned?' · Blocked':''}</div>
+ <div>${esc(c.last_text)}</div></div>`).join('')||`<div class="card">${I18N[lang].empty}</div>`;}catch(e){chats.innerHTML=`<div class="card">${I18N[lang].loadError}<div class="row"><button class="primary" onclick="loadChats()">${I18N[lang].retry}</button></div></div>`;}}
+async function openChat(id,name){const my=++seq;current=id;app.classList.add('open');title.textContent=name||id;
+ const ms=await api('/api/thread?customer='+id); if(my!==seq)return;
+ profile.innerHTML='شناسه: '+id+' · پیام‌ها: '+ms.length;
+ msgs.innerHTML=ms.filter(m=>!m.deleted).map(m=>`<div class="msg ${m.from_owner?'owner':''}">${esc(m.text||('['+m.media_kind+']'))}
+ ${m.edited?' <span class="meta">(ویرایش‌شده)</span>':''}${m.reaction?' '+esc(m.reaction):''}
+ ${(m.buttons||[]).map(b=>`<div><button class="ghost">${esc(b.text)}</button></div>`).join('')}
+ <div class="meta">${new Date(m.at*1000).toLocaleString('en-GB')}
+ ${isAdmin?`<button class="ghost" onclick="fwd(${m.id})">Forward</button> <button class="ghost" onclick="bcastFwd(${m.id})">Broadcast forward</button>
+ <button class="ghost" onclick="react(${m.id})">❤</button>
+ ${m.from_owner?`<button class="ghost" onclick="editMsg(${m.id})">Edit</button>
+ <button class="ghost" onclick="delMsg(${m.id})">Delete</button>`:''}`:''}</div></div>`).join('');
+ msgs.scrollTop=msgs.scrollHeight; loadChats();}
+function back(){app.classList.remove('open')}
+async function send(){if(!text.value.trim())return;
+ await api('/api/send','POST',{customer:current,text:text.value});text.value='';openChat(current,title.textContent);}
+async function act(a,v){await api('/api/admin/action','POST',{action:a,customer:current,value:v});loadChats();}
+async function warn(){const r=await api('/api/admin/action','POST',{action:'warn',customer:current});alert('Warns: '+r.warns);}
+async function label(){await api('/api/admin/action','POST',{action:'label_add',customer:current,label:labelEl()});loadChats();}
+function labelEl(){return document.getElementById('label').value}
+async function note(){await api('/api/admin/action','POST',{action:'note',customer:current,text:document.getElementById('note').value});}
+async function fwd(id){const to=prompt('Forward to customer id');if(to)
+ await api('/api/admin/action','POST',{action:'forward',msg_id:id,customer:+to});}
+async function react(id){await api('/api/admin/action','POST',{action:'react',msg_id:id,text:'❤'});openChat(current,title.textContent);}
+async function editMsg(id){const t=prompt('New text');if(t){await api('/api/admin/action','POST',{action:'edit',msg_id:id,text:t});openChat(current,title.textContent);}}
+async function delMsg(id){if(confirm(lang==='fa'?'این پیام حذف شود؟':'Delete this message?')){await api('/api/admin/action','POST',{action:'delete',msg_id:id});openChat(current,title.textContent);}}
+async function mass(action){const t=prompt('Text / متن');if(t===null)return;
+ if(!confirm((lang==='fa'?'این کار برای همه مشتری‌ها انجام شود؟ ':'Do this for all customers? ')+action))return;
+ const r=await api('/api/admin/action','POST',{action,text:t});
+ alert(JSON.stringify(r));loadChats();}
+async function showAdmin(){const r=await api('/api/admin/report');const s=settings||{};
+ admin.innerHTML=`<div class="card"><b>گزارش / Report</b><br>
+ کاربران: ${r.users} · چت‌ها: ${r.chats} · پیام‌ها: ${r.messages} · درخواست‌ها: ${r.requests}<br>
+ نخوانده: ${r.unread} · مسدود: ${r.banned} · بی‌صدا: ${r.muted}<br>
+ 7 روز گذشته: کاربر تازه ${r.week_new_users} · پیام ${r.week_messages} (دریافتی ${r.week_received} / ارسالی ${r.week_sent})<br>
+ آخرین خطا: ${esc(r.last_error||'-')} × ${r.last_error_count}</div>
+ <div class="card"><b>همگانی / Broadcast</b><div class="row">
+ <button onclick="mass('broadcast')">پیام همگانی</button>
+ <button onclick="mass('broadcast_pin')">پین همگانی</button></div>
+ <div class="row"><button class="danger" onclick="mass('broadcast_delete')">حذف همگانی</button>
+ <button class="ghost" onclick="api('/api/admin/action','POST',{action:'broadcast_pin',value:true}).then(r=>alert(JSON.stringify(r)))">Unpin all</button></div>
+ </div>
+ <div class="card"><b>تنظیمات / Settings</b>
+ <label>متن خوش‌آمد fa<textarea id="wfa">${esc(s.welcome_fa)}</textarea></label>
+ <label>Welcome en<textarea id="wen">${esc(s.welcome_en)}</textarea></label>
+ <label>عضویت اجباری کانال‌ها (هر خط یک کانال)<textarea id="forced">${esc((s.forced_channels||[]).join('\n'))}</textarea></label>
+ <label>دکمه‌ها (هر خط: متن|لینک)<textarea id="btns">${esc((s.buttons||[]).map(b=>b.text+'|'+(b.url||'')).join('\n'))}</textarea></label>
+ <label><input type="checkbox" id="open" ${s.relay_open?'checked':''} style="width:auto"> Relay open</label>
+ <button onclick="saveSettings()">ذخیره</button>
+ <button class="ghost" onclick="backup()">Backup</button></div>`;}
+async function backup(){const r=await fetch('/api/admin/backup',{headers:headers()});
+ const b=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);
+ a.download='pvme-backup.json';a.click();}
+async function bcastFwd(id){if(!confirm('Broadcast forward to all?'))return;
+ const r=await api('/api/admin/action','POST',{action:'broadcast_forward',msg_id:id});alert(JSON.stringify(r));}
+async function saveSettings(){const st={...settings,welcome_fa:wfa.value,welcome_en:wen.value,
+ forced_channels:forced.value.split('\n').filter(Boolean),
+ buttons:btns.value.split('\n').filter(Boolean).map(l=>{const[a,b]=l.split('|');return{text:a,url:b||''}}),
+ relay_open:document.getElementById('open').checked};
+ settings=await api('/api/admin/settings','POST',st);alert('Saved');}
+document.getElementById('chats').addEventListener('click',e=>{const el=e.target.closest('.chat');if(el)openChat(+el.dataset.id,el.dataset.name);});
+let seq=0;
+loadMe().then(loadChats);
+</script></body></html>

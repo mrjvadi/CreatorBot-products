@@ -1,0 +1,30 @@
+{
+  "slug": "paid-subscription",
+  "kind": "bot",
+  "host_slugs": [],
+  "name_fa": "اشتراک کانال خصوصی",
+  "name_en": "Paid Channel Subscription",
+  "desc_fa": "فروش اشتراک کانال/گروه خصوصی؛ پول مستقیم به صاحب کانال از kit/payments، درآمد پلتفرم فقط اجاره ماهانه ربات.",
+  "desc_en": "Sell private channel/group subscriptions; money goes directly to the channel owner via kit/payments, platform revenue is only the monthly bot rental.",
+  "disclosure_fa": "فقط خریداران همین ربات مدیریت می‌شوند؛ Bot API تلگرام فهرست کامل اعضا را نمی‌دهد و اعضای قبلی/خارج از ربات خودکار حذف نمی‌شوند.",
+  "disclosure_en": "Only buyers of this bot are managed; the Telegram Bot API does not provide a full member list, and pre-existing or outside members are not removed automatically.",
+  "plans": [
+    {
+      "tier": "free",
+      "monthly_ton_nano": 0,
+      "ads_on_free_tier": true
+    },
+    {
+      "tier": "pro",
+      "monthly_ton_nano": 0,
+      "ads_on_free_tier": false
+    },
+    {
+      "tier": "business",
+      "monthly_ton_nano": 0,
+      "ads_on_free_tier": false
+    }
+  ],
+  "sellable": false,
+  "price_set": false
+}

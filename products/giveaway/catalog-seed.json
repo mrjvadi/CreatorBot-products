@@ -1,0 +1,30 @@
+{
+  "slug": "giveaway",
+  "kind": "bot",
+  "host_slugs": [],
+  "name_fa": "قرعه‌کشی و مسابقه دعوت",
+  "name_en": "Giveaway and Invite Contest",
+  "desc_fa": "کمپین قرعه‌کشی با قرعه قابل ممیزی؛ شرکت رایگان، جایزه با برگزارکننده، درآمد فقط اشتراک ماهانه.",
+  "desc_en": "Auditable-draw giveaway campaigns; entry is free, the organizer provides the prize, revenue is only the monthly subscription.",
+  "disclosure_fa": "مسئولیت قانونی قرعه و تحویل جایزه با برگزارکننده است؛ قبل از عرضه عمومی بازبینی حقوقی حوزه فعالیت لازم است.",
+  "disclosure_en": "Legal responsibility for the draw and prize delivery rests with the organizer; legal review for the operating jurisdiction is required before public launch.",
+  "plans": [
+    {
+      "tier": "free",
+      "monthly_ton_nano": 0,
+      "ads_on_free_tier": true
+    },
+    {
+      "tier": "pro",
+      "monthly_ton_nano": 0,
+      "ads_on_free_tier": false
+    },
+    {
+      "tier": "business",
+      "monthly_ton_nano": 0,
+      "ads_on_free_tier": false
+    }
+  ],
+  "sellable": false,
+  "price_set": false
+}
