@@ -224,16 +224,16 @@ export function MembersPage() {
                     <tbody>
                       {sorted.map((u) => (
                         <tr key={u.telegram_id}>
-                          <td>
+                          <td data-l={t('Id')}>
                             <code>{u.telegram_id}</code>
                           </td>
-                          <td className="muted small">{when(u.first_seen_at)}</td>
-                          <td className="small">{when(u.last_seen_at)}</td>
-                          <td className="num">{n(u.downloads)}</td>
-                          <td>
+                          <td className="muted small" data-l={t('First seen')}>{when(u.first_seen_at)}</td>
+                          <td className="small" data-l={t('Last seen')}>{when(u.last_seen_at)}</td>
+                          <td className="num" data-l={t('Downloads')}>{n(u.downloads)}</td>
+                          <td data-l={t('Status')}>
                             <State u={u} />
                           </td>
-                          {canModerate && <td>{actions(u)}</td>}
+                          {canModerate && <td data-l={t('Actions')}>{actions(u)}</td>}
                         </tr>
                       ))}
                     </tbody>

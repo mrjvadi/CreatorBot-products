@@ -180,22 +180,22 @@ export function CodesPage() {
                   <tbody>
                     {shown.map((c) => (
                       <tr key={c.slug} className="row-link" onClick={() => open(c.slug)}>
-                        <td className="codes-title">
+                        <td className="codes-title" data-l={t('Title')}>
                           <Link to={`/codes/${encodeURIComponent(c.slug)}`} onClick={(e) => e.stopPropagation()}>
                             {c.title}
                           </Link>
                           {c.title !== c.slug && <code className="slug-chip">{c.slug}</code>}
                         </td>
-                        <td className="num">{n(c.items)}</td>
-                        <td>
+                        <td className="num" data-l={t('File')}>{n(c.items)}</td>
+                        <td data-l={t('Conditions')}>
                           <Gates c={c} />
                         </td>
-                        <td>
+                        <td data-l={t('Status')}>
                           <Status c={c} />
                         </td>
-                        <td className="muted small">{c.expires_at ? when(c.expires_at) : '—'}</td>
-                        <td className="muted small">{when(c.updated_at)}</td>
-                        <td className="codes-chev">
+                        <td className="muted small" data-l={t('Expiry')}>{c.expires_at ? when(c.expires_at) : '—'}</td>
+                        <td className="muted small" data-l={t('Last change')}>{when(c.updated_at)}</td>
+                        <td className="codes-chev" data-l="">
                           <ChevronLeft size={16} className="flip-ltr" aria-hidden="true" />
                         </td>
                       </tr>

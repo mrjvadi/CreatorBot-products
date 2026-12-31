@@ -15,7 +15,11 @@ export function TemplatesPage() {
       {data.state === 'ok' && data.data.all.length === 0 && (
         <Empty title={t('No template yet')} icon={BookmarkCheck}><p className="muted small">{t('In a banner or campaign editor, choose “Save as a template” to keep its settings here.')}</p></Empty>
       )}
-      {data.state === 'ok' && data.data.all.map((x) => <TemplateRow key={x.id} template={x} onDeleted={reload} />)}
+      {data.state === 'ok' && data.data.all.length > 0 && (
+        <div className="pr-grid">
+          {data.data.all.map((x) => <TemplateRow key={x.id} template={x} onDeleted={reload} />)}
+        </div>
+      )}
     </div>
   )
 }

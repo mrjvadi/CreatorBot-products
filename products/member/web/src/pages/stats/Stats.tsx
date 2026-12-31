@@ -85,8 +85,8 @@ function Body({ s, days, channels }: { s: Stats; days: number; channels: Channel
         </div>
         <AreaChart points={points(s.days, metric)} format={(v) => n(Math.round(v))} ariaLabel={t(label) + ' · ' + t('last {n} days', { n: n(days) })} emptyText={t('No data yet')} />
       </section>
-      <section className="card pad-0">
-        <div className="card-head pad">
+      <section className="card">
+        <div className="card-head">
           <div>
             <h2>{t('Joins by invite link')}</h2>
             <p className="lead">{t('Each invite link the bot made has a name, so you can see where people came from.')}</p>
@@ -95,25 +95,16 @@ function Body({ s, days, channels }: { s: Stats; days: number; channels: Channel
         {links.length === 0 ? (
           <Empty title={t('No joins through a named link in this period')} />
         ) : (
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>{t('Link')}</th>
-                  <th>{t('Channel')}</th>
-                  <th className="num">{t('Joined')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {links.map((l) => (
-                  <tr key={l.chat_id + ':' + l.name}>
-                    <td className="wrap">{l.name || t('Unnamed link')}</td>
-                    <td className="wrap">{title(l.chat_id)}</td>
-                    <td className="num">{n(l.joined)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="mb-grid">
+            {links.map((l) => (
+              <section key={l.chat_id + ':' + l.name} className="card">
+                <div className="mb-title">{l.name || t('Unnamed link')}</div>
+                <dl className="mb-facts">
+                  <div><dt>{t('Channel')}</dt><dd>{title(l.chat_id)}</dd></div>
+                  <div><dt>{t('Joined')}</dt><dd>{n(l.joined)}</dd></div>
+                </dl>
+              </section>
+            ))}
           </div>
         )}
       </section>

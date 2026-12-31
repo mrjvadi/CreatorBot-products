@@ -9,32 +9,24 @@ export function Breakdown({ title, first, rows }: { title: string; first: string
   const { t } = useT()
   const sorted = [...rows].sort((a, b) => b.joined - a.joined)
   return (
-    <section className="card pad-0">
-      <div className="card-head pad">
+    <section className="card">
+      <div className="card-head">
         <h2>{title}</h2>
       </div>
       {sorted.length === 0 ? (
         <Empty title={t('No joins in this period')} />
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{first}</th>
-                <th className="num">{t('Joined')}</th>
-                <th className="num">{t('Left')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {sorted.map((r) => (
-                <tr key={r.key}>
-                  <td className="wrap">{r.name}</td>
-                  <td className="num">{n(r.joined)}</td>
-                  <td className="num">{n(r.left)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="pr-grid">
+          {sorted.map((r) => (
+            <section key={r.key} className="card">
+              <div className="pr-title">{r.name}</div>
+              <dl className="pr-facts">
+                <div><dt>{first}</dt><dd>{r.name}</dd></div>
+                <div><dt>{t('Joined')}</dt><dd>{n(r.joined)}</dd></div>
+                <div><dt>{t('Left')}</dt><dd>{n(r.left)}</dd></div>
+              </dl>
+            </section>
+          ))}
         </div>
       )}
     </section>

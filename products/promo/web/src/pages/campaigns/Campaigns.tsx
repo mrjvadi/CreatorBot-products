@@ -39,7 +39,11 @@ export function CampaignsPage() {
         </Empty>
       )}
       {data.state === 'ok' && list.length > 0 && shown.length === 0 && <Empty title={t('No campaign in this state')} icon={Megaphone} />}
-      {data.state === 'ok' && shown.map((c) => <CampaignRow key={c.id} campaign={c} names={data.data.names} onChanged={(next) => replace(c.id, next)} />)}
+      {data.state === 'ok' && shown.length > 0 && (
+        <div className="pr-grid">
+          {shown.map((c) => <CampaignRow key={c.id} campaign={c} names={data.data.names} onChanged={(next) => replace(c.id, next)} />)}
+        </div>
+      )}
     </div>
   )
 }

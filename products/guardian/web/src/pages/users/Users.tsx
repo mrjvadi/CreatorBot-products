@@ -28,7 +28,7 @@ export function UsersPage() {
   return (
     <>
       <PageHead title={t('Users')} sub={t('Everyone who opened the bot. Search by Telegram number.')} />
-      <div className="card pad-0">
+      <div className="card">
         <div className="toolbar g-toolbar">
           <div className="search">
             <Search />
@@ -44,61 +44,49 @@ export function UsersPage() {
           </div>
           {page.state === 'ok' && <span className="total">{t('{n} users', { n: n(page.data.total) })}</span>}
         </div>
-        {page.state === 'loading' && <div style={{ padding: 16 }}><Skeleton rows={4} /></div>}
-        {page.state === 'error' && <div style={{ padding: 16 }}><Notice kind="error" retry={reload}>{t(page.error)}</Notice></div>}
-        {page.state === 'ok' && page.data.items.length === 0 && <Empty title={t(banned ? 'Nobody is banned' : 'No user found')} />}
-        {page.state === 'ok' && page.data.items.length > 0 && (
-          <>
-            <div className="table-wrap">
-              <table className="g-table">
-                <thead>
-                  <tr>
-                    <th>{t('Telegram number')}</th>
-                    <th>{t('Status')}</th>
-                    <th>{t('Last seen')}</th>
-                    <th>{t('Note')}</th>
-                    <th aria-label={t('Actions')} />
-                  </tr>
-                </thead>
-                <tbody>
-                  {page.data.items.map((u) => (
-                    <tr key={u.telegram_id}>
-                      <td className="c-id"><code>{u.telegram_id}</code></td>
-                      <td className="c-state">
-                        {u.banned ? <span className="pill off">{t('Banned')}</span> : u.verified ? <span className="pill ok">{t('Verified')}</span> : <span className="pill">{t('Not verified')}</span>}
-                      </td>
-                      <td className="c-seen">{when(u.last_seen)}</td>
-                      <td className="c-note">{u.ban_reason}</td>
-                      <td className="c-act">
-                        {u.banned ? (
-                          <button type="button" className="ghost icon" title={t('Unban')} aria-label={t('Unban')} onClick={() => act(() => api.unban(u.telegram_id), 'Unbanned')}>
-                            <Undo2 />
-                          </button>
-                        ) : (
-                          <button type="button" className="danger icon" title={t('Ban')} aria-label={t('Ban')} onClick={() => setBanning(u)}>
-                            <Ban />
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="g-pager">
-              <span className="muted small">{t('{n} of {total} shown', { n: n(Math.min(offset + 30, page.data.total)), total: n(page.data.total) })}</span>
-              <div className="row">
-                <button type="button" className="secondary" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - 30))}>
-                  {t('Previous')}
-                </button>
-                <button type="button" className="secondary" disabled={offset + 30 >= page.data.total} onClick={() => setOffset(offset + 30)}>
-                  {t('Next')}
-                </button>
-              </div>
-            </div>
-          </>
-        )}
       </div>
+      {page.state === 'loading' && <Skeleton rows={4} />}
+      {page.state === 'error' && <Notice kind="error" retry={reload}>{t(page.error)}</Notice>}
+      {page.state === 'ok' && page.data.items.length === 0 && <Empty title={t(banned ? 'Nobody is banned' : 'No user found')} />}
+      {page.state === 'ok' && page.data.items.length > 0 && (
+        <>
+          <div className="gd-grid">
+            {page.data.items.map((u) => (
+              <section key={u.telegram_id} className="card">
+                <div className="gd-title"><code>{u.telegram_id}</code></div>
+                <dl className="gd-facts">
+                  <div><dt>{t('Telegram number')}</dt><dd><code>{u.telegram_id}</code></dd></div>
+                  <div><dt>{t('Status')}</dt><dd>{u.banned ? <span className="pill off">{t('Banned')}</span> : u.verified ? <span className="pill ok">{t('Verified')}</span> : <span className="pill">{t('Not verified')}</span>}</dd></div>
+                  <div><dt>{t('Last seen')}</dt><dd>{when(u.last_seen)}</dd></div>
+                  {u.ban_reason && <div><dt>{t('Note')}</dt><dd>{u.ban_reason}</dd></div>}
+                </dl>
+                <div className="btn-row gd-push">
+                  {u.banned ? (
+                    <button type="button" className="secondary" onClick={() => act(() => api.unban(u.telegram_id), 'Unbanned')}>
+                      <Undo2 /> {t('Unban')}
+                    </button>
+                  ) : (
+                    <button type="button" className="danger" onClick={() => setBanning(u)}>
+                      <Ban /> {t('Ban')}
+                    </button>
+                  )}
+                </div>
+              </section>
+            ))}
+          </div>
+          <div className="card g-pager">
+            <span className="muted small">{t('{n} of {total} shown', { n: n(Math.min(offset + 30, page.data.total)), total: n(page.data.total) })}</span>
+            <div className="row">
+              <button type="button" className="secondary" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - 30))}>
+                {t('Previous')}
+              </button>
+              <button type="button" className="secondary" disabled={offset + 30 >= page.data.total} onClick={() => setOffset(offset + 30)}>
+                {t('Next')}
+              </button>
+            </div>
+          </div>
+        </>
+      )}
       <Prompt
         open={banning !== null}
         title={t('Ban {id}', { id: banning?.telegram_id ?? '' })}

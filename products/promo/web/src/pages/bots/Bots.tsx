@@ -23,11 +23,17 @@ export function BotsPage() {
               <p className="muted small">{t('Make one from the main panel, then come back here to connect it.')}</p>
             </Empty>
           )}
-          {list.data.rows.map((r) => (
-            <BotCard key={r.key} row={r} mine={list.data.mine} tags={list.data.tags} onChanged={reload} />
-          ))}
-          <TagsCard tags={list.data.tags} rows={list.data.rows} onChanged={reload} />
-          <MemberCard members={list.data.members} onChanged={reload} />
+          {list.data.rows.length > 0 && (
+            <div className="pr-grid">
+              {list.data.rows.map((r) => (
+                <BotCard key={r.key} row={r} mine={list.data.mine} tags={list.data.tags} onChanged={reload} />
+              ))}
+            </div>
+          )}
+          <div className="pr-grid wide">
+            <TagsCard tags={list.data.tags} rows={list.data.rows} onChanged={reload} />
+            <MemberCard members={list.data.members} onChanged={reload} />
+          </div>
         </>
       )}
     </div>

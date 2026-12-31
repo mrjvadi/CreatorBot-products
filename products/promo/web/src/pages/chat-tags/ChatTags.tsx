@@ -46,7 +46,7 @@ export function ChatTagsPage() {
       {data.state === 'error' && <Notice kind="error" retry={reload}>{t(data.error)}</Notice>}
       {data.state === 'ok' && tags.length === 0 && <Empty title={t('No channel tag yet')} icon={Tags}><p className="muted small">{t('Make a tag above, then put it on channels from the Channels page.')}</p></Empty>}
       {data.state === 'ok' && tags.length > 0 && (
-        <section className="card pad-0">
+        <section>
           <ul className="tag-tree">
             {treeRows(tags).map(({ tag, depth }) => (
               <TagRowItem key={tag.id} tag={tag} depth={depth} tags={tags} uses={data.data.uses(tag.id)} onChanged={reload} />

@@ -36,9 +36,13 @@ export function ChannelsPage() {
           </a>
         </Empty>
       )}
-      {sorted.map((c) => (
-        <ChannelRow key={c.chat_id} channel={c} canEdit={me.perms.channels} stats={list.state === 'ok' && !list.data.stats_off} onChange={replace} />
-      ))}
+      {sorted.length > 0 && (
+        <div className="mb-grid">
+          {sorted.map((c) => (
+            <ChannelRow key={c.chat_id} channel={c} canEdit={me.perms.channels} stats={list.state === 'ok' && !list.data.stats_off} onChange={replace} />
+          ))}
+        </div>
+      )}
     </div>
   )
 }

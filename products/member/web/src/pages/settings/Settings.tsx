@@ -35,13 +35,14 @@ export function SettingsPage() {
       <PageHead title={t('Settings')} sub={t('How the bot behaves in new channels.')} />
       {list.state === 'loading' && <Skeleton rows={2} />}
       {list.state === 'error' && <Notice kind="error" retry={reload}>{t(list.error)}</Notice>}
+      <div className="mb-grid wide">
       {list.state === 'ok' && (
         <section className="card">
           <div className="card-head">
             <h2>{t('Behaviour')}</h2>
             <InstantTag />
           </div>
-          <div className="rows">
+          <div className="rows mb-rows">
             {/* Channel notices are switched on the features page; one switch, one place. */}
             {list.data.filter((s) => s.key !== 'notify.channel_state').map((s) => {
               const text = LABELS[s.key]
@@ -52,6 +53,7 @@ export function SettingsPage() {
         </section>
       )}
       <BotLanguage call={call} />
+      </div>
     </div>
   )
 }

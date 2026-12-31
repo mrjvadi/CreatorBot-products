@@ -172,3 +172,148 @@ button.link:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px;
 .config-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; flex: 1 1 240px; min-width: 0; }
 .config-list li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; justify-items: start; }
 .config-list .link-text { justify-self: stretch; overflow-wrap: anywhere; }
+
+/* ── Card layout (owner, 2026-12-31): bot panels like the main panel ──
+   Lists, tables, stats and settings are large spacious cards side by side:
+   phone 1 column, tablet 2, desktop 3+. Label/value rows inside each card,
+   nothing truncated with an ellipsis. This panel's own overrides only;
+   the shared kit is untouched. */
+.card { padding: 20px; border-radius: var(--radius-lg); }
+.card.pad-0 { padding: 0; }
+.page-stack { gap: 18px; }
+.grid, .cols { gap: 18px; }
+.card-head { margin-bottom: 16px; }
+.card .lead { font-size: var(--fs-md); }
+
+/* stats: one card per number, side by side */
+.tiles, .tiles.three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 16px; }
+.tile { padding: 20px; border-radius: var(--radius-lg); }
+.tile-label { font-size: var(--fs-md); }
+.tile-value { font-size: var(--fs-3xl); margin-top: 10px; overflow-wrap: anywhere; }
+.tile-note { font-size: var(--fs-sm); line-height: 1.7; }
+@media (max-width: 959px) {
+  .tiles:not(.three) > .tile:last-child:nth-child(odd) { grid-column: auto; }
+  .tile { padding: 18px; }
+  .tiles.three .tile-note { display: block; }
+  .tiles.three .tile-ico { display: grid; }
+}
+
+/* lists: every item is its own card in a side-by-side grid */
+.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; padding: 0; list-style: none; margin: 0; align-items: stretch; }
+.card.pad-0:has(> .list), .card.pad-0:has(> .table-wrap), .card.pad-0:has(> .sell-row), .card.pad-0:has(> .ledger) {
+  background: transparent; border: 0; box-shadow: none; overflow: visible;
+}
+.card.pad-0 > .card-head.pad { padding: 2px 2px 14px; }
+.list-item {
+  display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start;
+  gap: 10px 14px; height: 100%; min-height: 0; padding: 18px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-1);
+}
+.list-item:last-child { border-bottom: 1px solid var(--line); }
+a.list-item:hover, button.list-item:hover { border-color: var(--accent-line); background: var(--surface); }
+.list-item .grow { flex: 1 1 200px; min-width: 0; }
+.list-item .title, .code-row .title, .rankrow .name {
+  white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere;
+  font-size: var(--fs-lg); line-height: 1.6;
+}
+.list-item .meta, .code-row .meta {
+  flex-direction: column; align-items: flex-start; gap: 5px;
+  font-size: var(--fs-sm); line-height: 1.7; margin-top: 8px; overflow-wrap: anywhere;
+}
+.list-item .meta > * { overflow-wrap: anywhere; }
+.list-item .row-actions, .list-item .row-end { margin-inline-start: auto; }
+dialog .list { grid-template-columns: minmax(0, 1fr); }
+dialog .list-item { background: var(--surface-2); box-shadow: none; }
+
+/* tables: each row is a card, each cell a label/value row (data-l) */
+.table-wrap { overflow: visible; }
+.table-wrap table { display: block; }
+.table-wrap thead { display: block; margin-bottom: 12px; }
+.table-wrap thead tr { display: flex; flex-wrap: wrap; gap: 8px; }
+.table-wrap th {
+  position: static; height: auto; padding: 7px 14px; white-space: normal;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2);
+}
+.table-wrap th:not(:has(button)) { display: none; }
+.table-wrap tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+.table-wrap tbody tr {
+  display: flex; flex-direction: column; gap: 11px; padding: 18px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-1);
+}
+.table-wrap tbody tr:hover { background: var(--surface); border-color: var(--accent-line); }
+.table-wrap td {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  height: auto; padding: 0; border: 0; white-space: normal;
+  overflow-wrap: anywhere; text-align: end; font-variant-numeric: tabular-nums;
+}
+.table-wrap td::before {
+  content: attr(data-l); flex: none; text-align: start;
+  color: var(--muted); font-size: var(--fs-sm); font-weight: 600;
+}
+.table-wrap td:not([data-l])::before, .table-wrap td[data-l=""]::before { content: none; }
+.table-wrap td:first-child { font-size: var(--fs-lg); font-weight: 600; }
+
+/* settings switches and label/value rows: mini cards side by side */
+.rows, .perm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 12px; }
+.rows > *, .perm-grid .switch {
+  padding: 16px; min-height: 0; height: 100%;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.row-item + .row-item, .row-item + .switch, .switch + .row-item,
+.perm-grid .switch, .perm-grid .switch:first-child { border-top: 1px solid var(--line); }
+.rows .row-item { align-items: flex-start; }
+.kv { padding: 16px; border-radius: var(--radius); gap: 6px; }
+.kv-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; }
+.facts > div { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; min-width: 0; }
+.quick-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 12px; }
+.quick { padding: 16px; min-height: 68px; border-radius: var(--radius); }
+.rank-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.rankrow { padding: 16px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); }
+.attn { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; margin: 0; }
+.attn .alert-row { padding: 16px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); max-height: none; }
+.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.items li { padding: 16px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); align-items: flex-start; flex-wrap: wrap; overflow-wrap: anywhere; }
+
+/* forms and dialogs: roomy, page-like, never a cramped popup */
+dialog { width: min(880px, calc(100vw - 32px)); max-width: min(880px, calc(100vw - 32px)); max-height: 92dvh; overflow-y: auto; padding: 24px; }
+.two-fields, .settings-grid { gap: 4px 18px; }
+.linkbox .url { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; height: auto; padding-block: 12px; }
+.empty { padding: 44px 24px; border: 1px dashed var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); }
+
+/* VPN rows that were plain lines become cards too */
+.cfg-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 14px; padding: 14px; }
+.cfg-row {
+  grid-template-columns: auto minmax(0, 1fr) auto; align-items: flex-start; align-content: flex-start;
+  padding: 18px; height: 100%;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-lg);
+}
+.cfg-row:last-child { border-bottom: 1px solid var(--line); }
+.cfg-tags { grid-column: 2 / -1; }
+.cfg-end { grid-column: 3; grid-row: 1; }
+.cfg-head .meta, .cfg-name .meta { flex-direction: column; align-items: flex-start; gap: 4px; font-size: var(--fs-sm); line-height: 1.7; margin-top: 6px; }
+.config-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.config-list li { padding: 16px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); }
+.config-list .link-text { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.member-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 12px; }
+.member-facts > * { padding: 14px 16px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); overflow-wrap: anywhere; }
+.price-preview { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; border: 0; }
+.price-preview li { padding: 16px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); align-items: flex-start; flex-wrap: wrap; }
+.price-preview li + li { border-block-start: 1px solid var(--line); }
+.action-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 12px; }
+.action-grid button { min-height: 56px; padding: 12px 16px; border-radius: var(--radius); white-space: normal; }
+.hosts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+.inbound { padding: 18px; border-radius: var(--radius-lg); background: var(--surface-2); }
+.host-row { padding: 14px; margin-top: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); align-items: flex-start; }
+.setup-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.setup-list li { padding: 16px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); align-items: flex-start; }
+.endpoint { padding: 6px 16px; margin-bottom: 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); }
+.endpoint:last-child { border-bottom: 1px solid var(--line); }
+.tiles-six { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+.service-row .usage { max-width: none; flex-wrap: wrap; }
+
+/* Card layout law: labels, names and links are never cut with an ellipsis;
+   they wrap and break instead (owner direction, bot panels as cards). */
+* { text-overflow: clip !important; }

@@ -18,23 +18,27 @@ export function SettingsPage() {
       <PageHead title={t('Settings')} sub={t('How the bot behaves.')} />
       {list.state === 'loading' && <Skeleton rows={2} />}
       {list.state === 'error' && <Notice kind="error" retry={reload}>{t(list.error)}</Notice>}
-      {list.state === 'ok' && (
+      <div className="pr-grid wide">
+        {list.state === 'ok' && (
+          <section className="card">
+            <div className="card-head">
+              <h2>{t('Buttons on a bot')}</h2>
+            </div>
+            <div className="pr-grid">
+              {list.data.filter((s) => !BANNER_KEYS.includes(s.key)).map((s) => (
+                <SettingRow key={s.key} s={s} onSaved={(items) => set(items)} />
+              ))}
+            </div>
+          </section>
+        )}
+        {list.state === 'ok' && list.data.some((s) => BANNER_KEYS.includes(s.key)) && <BannerSettings key={list.data.map((s) => s.value).join('|')} items={list.data} onSaved={set} />}
+        <BotLanguage call={call} />
         <section className="card">
-          <div className="card-head">
-            <h2>{t('Buttons on a bot')}</h2>
-          </div>
-          {list.data.filter((s) => !BANNER_KEYS.includes(s.key)).map((s) => (
-            <SettingRow key={s.key} s={s} onSaved={(items) => set(items)} />
-          ))}
+          <p className="ok-line">
+            <Clock aria-hidden /> {t('Hours are in Tehran time ({zone}). It cannot be changed.', { zone: me.timezone })}
+          </p>
         </section>
-      )}
-      {list.state === 'ok' && list.data.some((s) => BANNER_KEYS.includes(s.key)) && <BannerSettings key={list.data.map((s) => s.value).join('|')} items={list.data} onSaved={set} />}
-      <BotLanguage call={call} />
-      <section className="card">
-        <p className="ok-line">
-          <Clock aria-hidden /> {t('Hours are in Tehran time ({zone}). It cannot be changed.', { zone: me.timezone })}
-        </p>
-      </section>
+      </div>
     </div>
   )
 }

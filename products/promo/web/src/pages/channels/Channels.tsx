@@ -52,9 +52,13 @@ export function ChannelsPage() {
             </div>
           </div>
           {shown.length === 0 && <Empty title={t('No channel matches')} icon={Search} />}
-          {shown.map((c) => (
-            <ChannelCard key={c.chat_id} chat={c} tags={data.data.tags} link={link} onChange={put} />
-          ))}
+          {shown.length > 0 && (
+            <div className="pr-grid">
+              {shown.map((c) => (
+                <ChannelCard key={c.chat_id} chat={c} tags={data.data.tags} link={link} onChange={put} />
+              ))}
+            </div>
+          )}
         </>
       )}
     </div>

@@ -144,7 +144,7 @@ function Result({ made }: { made: GCode[] }) {
         </button>
       </PageHead>
       {made.some((c) => c.created === false) && <Notice kind="ok">{t('Some codes already had a link; the same link is shown.')}</Notice>}
-      <div className="card pad-0">
+      <div className="gd-grid">
         {made.map((c) => (
           <div key={c.id} className="link-out">
             <div className="grow">

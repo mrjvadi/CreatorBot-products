@@ -58,7 +58,7 @@ export function SettingsPage() {
             </div>
           </div>
           <fieldset disabled={!can || busy} style={{ border: 0, padding: 0, margin: 0 }}>
-            <div className="rows">
+            <div className="rows gd-rows">
               {items.map((i) =>
                 i.kind === 'toggle' ? (
                   <Switch key={i.key} label={name(i)} checked={draft[i.key] === '1'} onChange={(v) => setDraft((d) => ({ ...d, [i.key]: v ? '1' : '0' }))} />

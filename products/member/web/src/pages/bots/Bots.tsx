@@ -29,10 +29,10 @@ function BotList() {
       </Empty>
     )
   return (
-    <>
+    <div className="mb-grid">
       {list.data.rows.map((r) => (
         <BotRow key={r.key} row={r} mine={list.data.mine} canEdit onChanged={reload} />
       ))}
-    </>
+    </div>
   )
 }

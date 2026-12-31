@@ -25,6 +25,7 @@ export function CodesPage() {
   useEffect(() => setOffset(0), [q, target])
   const byId = new Map(tg.map((x) => [x.id, x]))
   const can = me.perms.targets
+  if (editing) return <EditPage code={editing} targets={tg} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reload(); toast('ok', t('Saved')) }} />
 
   return (
     <>
@@ -35,7 +36,7 @@ export function CodesPage() {
           </button>
         )}
       </PageHead>
-      <div className="card pad-0">
+      <div className="card">
         <div className="toolbar g-toolbar">
           <div className="search">
             <Search />
@@ -55,8 +56,9 @@ export function CodesPage() {
           )}
           {page.state === 'ok' && <span className="total">{t('{n} links', { n: n(page.data.total) })}</span>}
         </div>
-      {page.state === 'loading' && <div style={{ padding: 16 }}><Skeleton rows={4} /></div>}
-      {page.state === 'error' && <div style={{ padding: 16 }}><Notice kind="error" retry={reload}>{t(page.error)}</Notice></div>}
+      </div>
+      {page.state === 'loading' && <Skeleton rows={4} />}
+      {page.state === 'error' && <Notice kind="error" retry={reload}>{t(page.error)}</Notice>}
       {page.state === 'ok' && page.data.items.length === 0 && (
         <Empty title={q || target ? t('Nothing found') : t('No links yet')}>
           {!q && !target && (
@@ -73,19 +75,22 @@ export function CodesPage() {
       )}
       {page.state === 'ok' && page.data.items.length > 0 && (
         <>
-          <div>
+          <div className="gd-grid">
             {page.data.items.map((c) => {
               const tgt = byId.get(c.target_id)
               const known = slugs.get(c.target_id)
               const missing = tgt?.kind === 'uploader' && known instanceof Set && !known.has(c.slug)
               return (
-                <div key={c.id} className="code-row">
-                  <div className="grow">
-                    <div className="title">{c.title || c.slug || c.code}</div>
-                    <div className="meta">
-                      <code title={t('The guardian code in the link')}>{c.code}</code>
-                      {tgt && <span>{tgt.label}</span>}
-                      <span>{t('{a} entered · {b} sent', { a: n(c.entered), b: n(c.sent) })}</span>
+                <section key={c.id} className="card gd-code">
+                  <div className="gd-title">{c.title || c.slug || c.code}</div>
+                  <code title={t('The guardian code in the link')}>{c.code}</code>
+                  <dl className="gd-facts">
+                    {tgt && <div><dt>{t('Bot')}</dt><dd>{tgt.label}</dd></div>}
+                    <div><dt>{t('Entered')}</dt><dd>{n(c.entered)}</dd></div>
+                    <div><dt>{t('Sent on')}</dt><dd>{n(c.sent)}</dd></div>
+                  </dl>
+                  {(missing || (tgt && !tgt.enabled)) && (
+                    <div className="gd-pills">
                       {missing && (
                         <span className="pill warn" title={t('This code no longer exists in the uploader. People who open the link will not get a file.')}>
                           <AlertTriangle /> {t('Missing in the uploader')}
@@ -93,8 +98,8 @@ export function CodesPage() {
                       )}
                       {tgt && !tgt.enabled && <span className="pill off">{t('Off')}</span>}
                     </div>
-                  </div>
-                  <div className="row-actions">
+                  )}
+                  <div className="btn-row gd-push">
                     <CopyButton text={c.link} label={t('Copy link')} className="secondary sm" />
                     <button type="button" className="ghost icon" title={t('Open link')} aria-label={t('Open link')} onClick={() => window.open(c.link, '_blank', 'noopener,noreferrer')}>
                       <ExternalLink />
@@ -110,11 +115,11 @@ export function CodesPage() {
                       </>
                     )}
                   </div>
-                </div>
+                </section>
               )
             })}
           </div>
-          <div className="g-pager">
+          <div className="card g-pager">
             <span className="muted small">{t('{n} of {total} shown', { n: n(Math.min(offset + 30, page.data.total)), total: n(page.data.total) })}</span>
             <div className="row">
               <button type="button" className="secondary" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - 30))}>
@@ -127,14 +132,12 @@ export function CodesPage() {
           </div>
         </>
       )}
-      </div>
       {tg.length === 0 && targets.state === 'ok' && (
         <Notice kind="warn">
           {t('No bot is connected yet.')} <Link to="/bots">{t('Connect a bot')}</Link>
         </Notice>
       )}
 
-      {editing && <EditDialog code={editing} targets={tg} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reload(); toast('ok', t('Saved')) }} />}
       <Confirm
         open={removing !== null}
         title={t('Delete this link?')}
@@ -151,9 +154,9 @@ export function CodesPage() {
   )
 }
 
-// EditDialog changes where a link leads (K3): the guardian code, and so the
-// link in the channel, stays the same.
-function EditDialog({ code, targets, onClose, onSaved }: { code: GCode; targets: Target[]; onClose: () => void; onSaved: () => void }) {
+// EditPage changes where a link leads (K3): the guardian code, and so the
+// link in the channel, stays the same. A full page, not a popup.
+function EditPage({ code, targets, onClose, onSaved }: { code: GCode; targets: Target[]; onClose: () => void; onSaved: () => void }) {
   const { t } = useT()
   const [tid, setTid] = useState(code.target_id)
   const tgt = targets.find((x) => x.id === tid)
@@ -179,11 +182,9 @@ function EditDialog({ code, targets, onClose, onSaved }: { code: GCode; targets:
     }
   }
   return (
-    <dialog ref={(d) => { if (d && !d.open) d.showModal() }} onClose={onClose} style={{ maxWidth: 560 }}>
-      <h2>{t('Change where this link leads')}</h2>
-      <p className="muted small">
-        {t('The link stays the same:')} <code>{code.link.replace('https://', '')}</code>
-      </p>
+    <div className="page-stack">
+      <PageHead title={t('Change where this link leads')} sub={<>{t('The link stays the same:')} <code>{code.link.replace('https://', '')}</code></>} />
+      <section className="card gd-detail">
       <Field label={t('Bot')}>
         <select value={tid} onChange={(e) => { setTid(Number(e.target.value)); setPicked(new Map()) }}>
           {(usable.some((x) => x.id === code.target_id) ? usable : [...usable, ...targets.filter((x) => x.id === code.target_id)]).map((x) => (
@@ -214,6 +215,7 @@ function EditDialog({ code, targets, onClose, onSaved }: { code: GCode; targets:
           {t('Save')}
         </button>
       </div>
-    </dialog>
+      </section>
+    </div>
   )
 }

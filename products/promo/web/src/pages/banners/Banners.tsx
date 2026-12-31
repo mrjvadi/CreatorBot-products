@@ -31,9 +31,13 @@ export function BannersPage() {
         <>
           <NewBannerGuide open={items.length === 0} />
           {items.length === 0 && <Empty title={t('No banner yet')} icon={Image}><p className="muted small">{t('Send a post to the bot and it appears here.')}</p></Empty>}
-          {items.map((b) => (
-            <BannerRow key={b.id} banner={b} usedBy={data.data.campaigns.filter((c) => c.banners.includes(b.id)).length} onDeleted={() => set({ ...data.data, banners: items.filter((x) => x.id !== b.id) })} />
-          ))}
+          {items.length > 0 && (
+            <div className="pr-grid">
+              {items.map((b) => (
+                <BannerRow key={b.id} banner={b} usedBy={data.data.campaigns.filter((c) => c.banners.includes(b.id)).length} onDeleted={() => set({ ...data.data, banners: items.filter((x) => x.id !== b.id) })} />
+              ))}
+            </div>
+          )}
         </>
       )}
     </div>

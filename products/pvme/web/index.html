@@ -10,18 +10,38 @@ button.ghost{background:rgba(127,127,127,.25);color:inherit}
 button.danger{background:#c62828;color:#fff}
 button.primary{background:var(--tg-theme-button-color,#2aabee);color:var(--tg-theme-button-text-color,#fff)}
 input,textarea,select{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit;font-size:16px}
-#app{display:grid;grid-template-columns:360px 1fr;min-height:100dvh}
-#list{border-inline-end:1px solid rgba(127,127,127,.3);padding:12px}
-.chat{padding:14px;border-radius:16px;margin:8px 0;background:rgba(127,127,127,.14);cursor:pointer;overflow-wrap:anywhere}
-.chat b{font-size:17px}.badge{background:#e53935;color:#fff;border-radius:999px;padding:2px 8px;font-size:13px}
+#app{display:grid;grid-template-columns:minmax(380px,1.15fr) 1fr;min-height:100dvh}
+#list{border-inline-end:1px solid rgba(127,127,127,.3);padding:16px;min-width:0}
+#chats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px;margin-top:14px;align-items:stretch}
+.chat{padding:18px;border-radius:18px;background:rgba(127,127,127,.14);border:1px solid rgba(127,127,127,.28);cursor:pointer;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:8px}
+.chat:hover{border-color:var(--tg-theme-button-color,#2aabee)}
+.chat b{font-size:18px;line-height:1.6}.chat .badge{align-self:flex-start}
+#app:not(.open){grid-template-columns:1fr}#app:not(.open) #thread{display:none}
+#app:not(.open) #list{border-inline-end:0}.badge{background:#e53935;color:#fff;border-radius:999px;padding:2px 10px;font-size:13px}
+.kv{display:flex;justify-content:space-between;gap:16px;font-size:14px;line-height:1.7}
+.kv span{opacity:.72;flex:none}.kv strong{font-weight:600;text-align:end;overflow-wrap:anywhere}
+.last{line-height:1.8;overflow-wrap:anywhere}
+#admin{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;margin-top:14px;align-items:start}
+#admin:empty{display:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-top:12px}
+.stat{background:rgba(127,127,127,.16);border:1px solid rgba(127,127,127,.25);border-radius:14px;padding:14px}
+.stat span{display:block;opacity:.72;font-size:13px;line-height:1.7}
+.stat strong{display:block;font-size:24px;margin-top:4px;overflow-wrap:anywhere}
+#profile{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;background:transparent;border:0;padding:0;margin:0}
+#profile .stat{background:rgba(127,127,127,.14)}
+.empty{grid-column:1/-1;text-align:start;line-height:1.9}
+.empty b{font-size:18px}
 .meta{opacity:.75;font-size:14px;overflow-wrap:anywhere}
 #thread{display:flex;flex-direction:column;padding:12px;gap:10px}
 #msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px}
 .msg{max-width:82%;padding:12px 14px;border-radius:18px;background:rgba(127,127,127,.2);overflow-wrap:anywhere;white-space:pre-wrap}
 .msg.owner{align-self:flex-start;background:var(--tg-theme-button-color,#2aabee);color:#fff}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
-.card{background:rgba(127,127,127,.14);border-radius:16px;padding:14px;margin:10px 0;overflow-wrap:anywhere}
-@media(max-width:768px){#app{grid-template-columns:1fr}#thread{display:none}#app.open #list{display:none}#app.open #thread{display:flex}}
+.card{background:rgba(127,127,127,.14);border:1px solid rgba(127,127,127,.28);border-radius:18px;padding:18px;margin:0;overflow-wrap:anywhere;line-height:1.8}
+.card label{display:block;margin:12px 0}.card textarea{margin-top:6px}
+button{min-height:48px}
+#thread .row>*{min-height:48px}
+@media(max-width:900px){#app{grid-template-columns:1fr}#thread{display:none}#app.open #list{display:none}#app.open #thread{display:flex}}
 </style></head><body>
 <div id="app">
 <section id="list"><header>PVME <span class="meta" id="me"></span>
@@ -55,8 +75,8 @@ function headers(){const h={'Content-Type':'application/json'};
 async function api(p,m,b){const r=await fetch(p,{method:m||'GET',headers:headers(),body:b?JSON.stringify(b):undefined});
  if(!r.ok)throw new Error((await r.json()).error||r.status); return r.json();}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const I18N={fa:{adminPanel:'پنل ادمین',all:'همه',unread:'نخوانده',pinned:'پین‌شده',blocked:'مسدود',send:'ارسال',saveNote:'ثبت یادداشت',back:'‹ بازگشت',block:'مسدود کردن',unblock:'رفع مسدودی',pin:'پین چت',warn:'اخطار',search:'جستجو',message:'پیام را بنویسید',label:'برچسب',note:'یادداشت',empty:'هنوز چتی نیست. وقتی مشتری پیام بدهد، اینجا می‌آید.',loadError:'چت‌ها بارگذاری نشد. اتصال را بررسی کنید و دوباره تلاش کنید.',retry:'تلاش دوباره'},
-en:{adminPanel:'Admin panel',all:'All',unread:'Unread',pinned:'Pinned',blocked:'Blocked',send:'Send',saveNote:'Save note',back:'‹ Back',block:'Block',unblock:'Unblock',pin:'Pin chat',warn:'Warn',search:'Search',message:'Write a message',label:'Label',note:'Note',empty:'No chats yet. When a customer writes, it appears here.',loadError:'Chats could not load. Check the connection and try again.',retry:'Try again'}};
+const I18N={fa:{adminPanel:'پنل ادمین',all:'همه',unread:'نخوانده',pinned:'پین‌شده',blocked:'مسدود',send:'ارسال',saveNote:'ثبت یادداشت',back:'‹ بازگشت',block:'مسدود کردن',unblock:'رفع مسدودی',pin:'پین چت',warn:'اخطار',search:'جستجو',message:'پیام را بنویسید',label:'برچسب',note:'یادداشت',empty:'هنوز چتی نیست. وقتی مشتری پیام بدهد، اینجا می‌آید.',loadError:'چت‌ها بارگذاری نشد. اتصال را بررسی کنید و دوباره تلاش کنید.',retry:'تلاش دوباره',username:'نام کاربری',messages:'پیام‌ها',labels:'برچسب‌ها',status:'وضعیت',lastMessage:'آخرین پیام',pinnedLabel:'پین‌شده',active:'فعال',id:'شناسه',emptyTitle:'هنوز چتی نیست',emptyGuide:'وقتی مشتری به ربات پیام بدهد، چتش اینجا به صورت کارت می‌آید. لینک ربات را برای مشتری‌ها بفرستید و از آن‌ها بخواهید اول یک پیام بفرستند؛ بعد همین‌جا پاسخ می‌دهید.',report:'گزارش',users:'کاربران',chats:'چت‌ها',requests:'درخواست‌ها',muted:'بی‌صدا',weekNew:'کاربر تازه در 7 روز',weekMsgs:'پیام در 7 روز',received:'دریافتی',sent:'ارسالی',lastError:'آخرین خطا'},
+en:{adminPanel:'Admin panel',all:'All',unread:'Unread',pinned:'Pinned',blocked:'Blocked',send:'Send',saveNote:'Save note',back:'‹ Back',block:'Block',unblock:'Unblock',pin:'Pin chat',warn:'Warn',search:'Search',message:'Write a message',label:'Label',note:'Note',empty:'No chats yet. When a customer writes, it appears here.',loadError:'Chats could not load. Check the connection and try again.',retry:'Try again',username:'Username',messages:'Messages',labels:'Labels',status:'Status',lastMessage:'Last message',pinnedLabel:'Pinned',active:'Active',id:'Id',emptyTitle:'No chats yet',emptyGuide:'When a customer messages the bot, their chat appears here as a card. Send customers the bot link and ask them to write first; then you reply from here.',report:'Report',users:'Users',chats:'Chats',requests:'Requests',muted:'Muted',weekNew:'New users in 7 days',weekMsgs:'Messages in 7 days',received:'received',sent:'sent',lastError:'Last error'}};
 function applyLang(){const t=I18N[lang];document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t[el.dataset.i18n]||el.textContent});
  q.placeholder=t.search;text.placeholder=t.message;document.getElementById('label').placeholder=t.label;document.getElementById('note').placeholder=t.note;}
 function toggleLang(){lang=lang==='fa'?'en':'fa';document.documentElement.lang=lang;
@@ -64,14 +84,18 @@ function toggleLang(){lang=lang==='fa'?'en':'fa';document.documentElement.lang=l
 async function loadMe(){const me=await api('/api/me');settings=me.settings;
  document.getElementById('me').textContent=(me.is_owner?'Admin ':'')+me.user_id;
  isAdmin=!!me.is_admin; if(!me.is_admin){document.querySelectorAll('#thread .row').forEach((el,i)=>{if(i>0)el.style.display='none'});document.getElementById('adminBtn').style.display='none';document.getElementById('list').style.display='none';openChat(me.user_id,'PVME');}}
-async function loadChats(){try{const cs=await api('/api/chats?filter='+filter+'&q='+encodeURIComponent(q.value));
+async function loadChats(){const t=I18N[lang];try{const cs=await api('/api/chats?filter='+filter+'&q='+encodeURIComponent(q.value));
  chats.innerHTML=cs.map(c=>`<div class="chat" data-id="${c.customer_id}" data-name="${esc(c.user.name)}">
- <b>${c.pinned?'📌 ':''}${esc(c.user.name||c.customer_id)}</b> ${c.unread?`<span class="badge">${c.unread}</span>`:''}
- <div class="meta">@${esc(c.user.username)} · ${c.msg_count} پیام · ${esc((c.labels||[]).join(', '))}${c.banned?' · Blocked':''}</div>
- <div>${esc(c.last_text)}</div></div>`).join('')||`<div class="card">${I18N[lang].empty}</div>`;}catch(e){chats.innerHTML=`<div class="card">${I18N[lang].loadError}<div class="row"><button class="primary" onclick="loadChats()">${I18N[lang].retry}</button></div></div>`;}}
+ <b>${esc(c.user.name||c.customer_id)}</b> ${c.unread?`<span class="badge">${c.unread}</span>`:''}
+ <div class="kv"><span>${t.username}</span><strong dir="ltr">@${esc(c.user.username||'-')}</strong></div>
+ <div class="kv"><span>${t.messages}</span><strong>${c.msg_count}</strong></div>
+ <div class="kv"><span>${t.labels}</span><strong>${esc((c.labels||[]).join(', ')||'-')}</strong></div>
+ <div class="kv"><span>${t.status}</span><strong>${c.banned?t.blocked:(c.pinned?t.pinnedLabel:t.active)}</strong></div>
+ <div class="kv"><span>${t.lastMessage}</span></div><div class="last">${esc(c.last_text||'-')}</div></div>`).join('')
+ ||`<div class="card empty"><b>${t.emptyTitle}</b><div>${t.emptyGuide}</div></div>`;}catch(e){chats.innerHTML=`<div class="card empty">${t.loadError}<div class="row" style="margin-top:12px"><button class="primary" onclick="loadChats()">${t.retry}</button></div></div>`;}}
 async function openChat(id,name){const my=++seq;current=id;app.classList.add('open');title.textContent=name||id;
  const ms=await api('/api/thread?customer='+id); if(my!==seq)return;
- profile.innerHTML='شناسه: '+id+' · پیام‌ها: '+ms.length;
+ profile.innerHTML=`<div class="stat"><span>${I18N[lang].id}</span><strong>${id}</strong></div><div class="stat"><span>${I18N[lang].messages}</span><strong>${ms.length}</strong></div>`;
  msgs.innerHTML=ms.filter(m=>!m.deleted).map(m=>`<div class="msg ${m.from_owner?'owner':''}">${esc(m.text||('['+m.media_kind+']'))}
  ${m.edited?' <span class="meta">(ویرایش‌شده)</span>':''}${m.reaction?' '+esc(m.reaction):''}
  ${(m.buttons||[]).map(b=>`<div><button class="ghost">${esc(b.text)}</button></div>`).join('')}
@@ -98,16 +122,18 @@ async function mass(action){const t=prompt('Text / متن');if(t===null)return;
  if(!confirm((lang==='fa'?'این کار برای همه مشتری‌ها انجام شود؟ ':'Do this for all customers? ')+action))return;
  const r=await api('/api/admin/action','POST',{action,text:t});
  alert(JSON.stringify(r));loadChats();}
-async function showAdmin(){const r=await api('/api/admin/report');const s=settings||{};
- admin.innerHTML=`<div class="card"><b>گزارش / Report</b><br>
- کاربران: ${r.users} · چت‌ها: ${r.chats} · پیام‌ها: ${r.messages} · درخواست‌ها: ${r.requests}<br>
- نخوانده: ${r.unread} · مسدود: ${r.banned} · بی‌صدا: ${r.muted}<br>
- 7 روز گذشته: کاربر تازه ${r.week_new_users} · پیام ${r.week_messages} (دریافتی ${r.week_received} / ارسالی ${r.week_sent})<br>
- آخرین خطا: ${esc(r.last_error||'-')} × ${r.last_error_count}</div>
- <div class="card"><b>همگانی / Broadcast</b><div class="row">
+async function showAdmin(){const r=await api('/api/admin/report');const s=settings||{};const t=I18N[lang];
+ const stat=(label,value)=>`<div class="stat"><span>${label}</span><strong>${value}</strong></div>`;
+ admin.innerHTML=`<div class="card"><b>${t.report} / Report</b><div class="stats">
+ ${stat(t.users,r.users)}${stat(t.chats,r.chats)}${stat(t.messages,r.messages)}${stat(t.requests,r.requests)}
+ ${stat(t.unread,r.unread)}${stat(t.blocked,r.banned)}${stat(t.muted,r.muted)}
+ ${stat(t.weekNew,r.week_new_users)}${stat(t.weekMsgs,r.week_messages)}
+ ${stat(t.received,r.week_received)}${stat(t.sent,r.week_sent)}
+ ${stat(t.lastError,esc(r.last_error||'-')+' × '+r.last_error_count)}</div></div>
+ <div class="card"><b>همگانی / Broadcast</b><div class="row" style="margin-top:12px">
  <button onclick="mass('broadcast')">پیام همگانی</button>
  <button onclick="mass('broadcast_pin')">پین همگانی</button></div>
- <div class="row"><button class="danger" onclick="mass('broadcast_delete')">حذف همگانی</button>
+ <div class="row" style="margin-top:10px"><button class="danger" onclick="mass('broadcast_delete')">حذف همگانی</button>
  <button class="ghost" onclick="api('/api/admin/action','POST',{action:'broadcast_pin',value:true}).then(r=>alert(JSON.stringify(r)))">Unpin all</button></div>
  </div>
  <div class="card"><b>تنظیمات / Settings</b>
@@ -116,8 +142,8 @@ async function showAdmin(){const r=await api('/api/admin/report');const s=settin
  <label>عضویت اجباری کانال‌ها (هر خط یک کانال)<textarea id="forced">${esc((s.forced_channels||[]).join('\n'))}</textarea></label>
  <label>دکمه‌ها (هر خط: متن|لینک)<textarea id="btns">${esc((s.buttons||[]).map(b=>b.text+'|'+(b.url||'')).join('\n'))}</textarea></label>
  <label><input type="checkbox" id="open" ${s.relay_open?'checked':''} style="width:auto"> Relay open</label>
- <button onclick="saveSettings()">ذخیره</button>
- <button class="ghost" onclick="backup()">Backup</button></div>`;}
+ <div class="row"><button onclick="saveSettings()">ذخیره</button>
+ <button class="ghost" onclick="backup()">Backup</button></div></div>`;}
 async function backup(){const r=await fetch('/api/admin/backup',{headers:headers()});
  const b=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);
  a.download='pvme-backup.json';a.click();}
@@ -131,5 +157,6 @@ async function saveSettings(){const st={...settings,welcome_fa:wfa.value,welcome
 document.getElementById('chats').addEventListener('click',e=>{const el=e.target.closest('.chat');if(el)openChat(+el.dataset.id,el.dataset.name);});
 let seq=0;
 if(DEMO){const d=document.createElement('div');d.className='card';d.textContent='داده تست (دمو) — Test data (demo)';document.getElementById('list').prepend(d);}
-loadMe().then(loadChats);
+function boot(){loadMe().then(loadChats).catch(()=>{chats.innerHTML=`<div class="card empty">${I18N[lang].loadError}<div class="row" style="margin-top:12px"><button class="primary" onclick="boot()">${I18N[lang].retry}</button></div></div>`;});}
+boot();
 </script></body></html>

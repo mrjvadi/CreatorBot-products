@@ -87,6 +87,7 @@ export function BotsPage() {
     }
   }
 
+  if (adding) return <ConnectPage existing={list.state === 'ok' ? list.data : []} onClose={() => setAdding(false)} onDone={() => { setAdding(false); reload() }} />
   return (
     <>
       <PageHead title={t('Bots')} sub={t('The bots people are sent to after the checks.')}>
@@ -110,7 +111,7 @@ export function BotsPage() {
         </Empty>
       )}
       {list.state === 'ok' && list.data.length > 0 && (
-        <div className="bot-grid">
+        <div className="gd-grid wide">
           {list.data.map((x) => (
             <section key={x.id} className="card bot-card">
               <div className="bot-head">
@@ -210,8 +211,6 @@ export function BotsPage() {
       <MemberBots call={call} canManage={can} />
       <PromoAds call={call} canManage={can} canSetMax={me.perms.texts} />
 
-      {adding && <ConnectDialog existing={list.state === 'ok' ? list.data : []} onClose={() => setAdding(false)} onDone={() => { setAdding(false); reload() }} />}
-
       <Confirm
         open={removing !== null}
         title={t('Remove {name}', { name: removing?.label ?? '' })}
@@ -247,7 +246,7 @@ export function BotsPage() {
 
 type Step = 'idle' | 'identify' | 'create' | 'send' | 'done' | 'failed'
 
-function ConnectDialog({ existing, onClose, onDone }: { existing: Target[]; onClose: () => void; onDone: () => void }) {
+function ConnectPage({ existing, onClose, onDone }: { existing: Target[]; onClose: () => void; onDone: () => void }) {
   const { t } = useT()
   const [mode, setMode] = useState<'uploader' | 'external'>('uploader')
   const [bots] = useLoad(() => hub.bots(), [])
@@ -285,8 +284,9 @@ function ConnectDialog({ existing, onClose, onDone }: { existing: Target[]; onCl
 
   const ready = mode === 'uploader' ? !!picked : /^@?[A-Za-z0-9_]{5,32}$/.test(username.trim())
   return (
-    <dialog ref={(d) => { if (d && !d.open) d.showModal() }} onClose={() => (created ? onDone() : onClose())}>
-      <h2>{t('Connect a bot')}</h2>
+    <div className="page-stack">
+      <PageHead title={t('Connect a bot')} />
+      <section className="card gd-detail">
       <div className="seg" role="group" aria-label={t('Kind of bot')} style={{ marginBottom: 14 }}>
         <button type="button" aria-pressed={mode === 'uploader'} disabled={running} onClick={() => setMode('uploader')}>
           {t('My uploader')}
@@ -347,7 +347,8 @@ function ConnectDialog({ existing, onClose, onDone }: { existing: Target[]; onCl
           </button>
         )}
       </div>
-    </dialog>
+      </section>
+    </div>
   )
 }
 

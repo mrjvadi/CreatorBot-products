@@ -49,9 +49,13 @@ export function AdsPage() {
         </Empty>
       )}
       {list.state === 'ok' && items.length > 0 && shown.length === 0 && <Empty title={t('No button in this group')} />}
-      {shown.map((a) => (
-        <AdRow key={a.id} ad={a} onChanged={(next) => replace(a.id, next)} />
-      ))}
+      {shown.length > 0 && (
+        <div className="pr-grid">
+          {shown.map((a) => (
+            <AdRow key={a.id} ad={a} onChanged={(next) => replace(a.id, next)} />
+          ))}
+        </div>
+      )}
     </div>
   )
 }

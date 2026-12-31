@@ -119,3 +119,26 @@ h3.mini { margin: 0 0 6px; font-size: var(--fs-sm); color: var(--text-2); font-w
 .premium-check .field { flex: 1 1 220px; min-inline-size: 0; }
 .premium-check select { inline-size: 100%; }
 @media (max-width: 959px) { .premium-check button { inline-size: 100%; } .replies-mode .seg { align-self: stretch; } .replies-mode .seg button { flex: 1 1 0; } }
+
+/* promo banner cards (pr): lists as spacious cards side by side */
+.chan { gap: 14px; }
+.chan-toggle { border-radius: 12px; padding: 10px 14px; }
+.tag-tree { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 700px) { .tag-tree { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .tag-tree { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tag-row { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-1); }
+.tag-row + .tag-row { border-block-start: 1px solid var(--line); }
+.tag-line { padding-block: 14px; min-block-size: 76px; align-content: center; }
+.replies { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
+.reply { padding: 16px; border-radius: 14px; align-items: flex-start; }
+.guide-steps { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); padding-inline-start: 0; list-style: none; }
+@media (min-width: 820px) { .guide-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.guide-steps li { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface-2); line-height: 1.8; }
+.slots { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); max-block-size: none; overflow: visible; }
+.slots li { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface-2); }
+.slot-list { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 820px) { .slot-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.slot-list li { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface-2); }
+.legend li { border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; background: var(--surface); }
+.btn-edit-row { padding: 14px; border-radius: 14px; }
+.post-preview { padding: 16px; border-radius: 16px; }

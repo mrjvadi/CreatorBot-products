@@ -49,7 +49,11 @@ export function TimelinePage() {
       {plan.state === 'ok' && groups.length === 0 && (
         <Empty title={t('Nothing is sent on this day')} icon={CalendarX2}><p className="muted small">{t('No running campaign has a send here. Try another day or clear the filters.')}</p></Empty>
       )}
-      {plan.state === 'ok' && groups.map((g) => <ChannelTrack key={g.chatId} group={g} day={plan.data.day} />)}
+      {plan.state === 'ok' && groups.length > 0 && (
+        <div className="pr-grid wide">
+          {groups.map((g) => <ChannelTrack key={g.chatId} group={g} day={plan.data.day} />)}
+        </div>
+      )}
     </div>
   )
 }

@@ -62,8 +62,10 @@ export function StatsPage() {
               emptyText={t('No data yet')}
             />
           </section>
-          <Breakdown title={t('Per button')} first={t('Button')} rows={stats.data.per_ad.map((g) => ({ ...g, name: adName.get(g.key) ?? t('Button {n}', { n: n(g.key) }) }))} />
-          <Breakdown title={t('Per bot')} first={t('Bot')} rows={stats.data.per_bot.map((g) => ({ ...g, name: botName.get(g.key) ?? t('A bot that was disconnected') }))} />
+          <div className="pr-grid wide">
+            <Breakdown title={t('Per button')} first={t('Button')} rows={stats.data.per_ad.map((g) => ({ ...g, name: adName.get(g.key) ?? t('Button {n}', { n: n(g.key) }) }))} />
+            <Breakdown title={t('Per bot')} first={t('Bot')} rows={stats.data.per_bot.map((g) => ({ ...g, name: botName.get(g.key) ?? t('A bot that was disconnected') }))} />
+          </div>
         </>
       )}
     </div>

@@ -429,12 +429,12 @@ function BackupSection({ view, reload }: { view: Loaded<BackupHistory>; reload: 
               <tbody>
                 {view.data.backups.map((b) => (
                   <tr key={b.id}>
-                    <td>{when(b.created_at)}</td>
-                    <td>{t(b.source === 'bot' ? 'Bot' : 'Panel')}</td>
-                    <td className="num">{n(b.codes)}</td>
-                    <td className="num">{n(b.items)}</td>
-                    <td className="num"><span dir="ltr">{fmtBytes(b.bytes)}</span></td>
-                    <td className="num"><code>{b.created_by}</code></td>
+                    <td data-l={t('When')}>{when(b.created_at)}</td>
+                    <td data-l={t('Source')}>{t(b.source === 'bot' ? 'Bot' : 'Panel')}</td>
+                    <td className="num" data-l={t('Codes')}>{n(b.codes)}</td>
+                    <td className="num" data-l={t('Items')}>{n(b.items)}</td>
+                    <td className="num" data-l={t('Size')}><span dir="ltr">{fmtBytes(b.bytes)}</span></td>
+                    <td className="num" data-l={t('By')}><code>{b.created_by}</code></td>
                   </tr>
                 ))}
               </tbody>
@@ -462,14 +462,14 @@ function BackupSection({ view, reload }: { view: Loaded<BackupHistory>; reload: 
               <tbody>
                 {view.data.restores.map((r) => (
                   <tr key={r.id}>
-                    <td>{when(r.created_at)}</td>
-                    <td>{t(r.source === 'bot' ? 'Bot' : 'Panel')}</td>
-                    <td>{t(r.policy === 'overwrite' ? 'Replace' : 'Keep')}</td>
-                    <td className="num">{n(r.codes_created)}</td>
-                    <td className="num">{n(r.codes_overwritten)}</td>
-                    <td className="num">{n(r.codes_skipped)}</td>
-                    <td className="num">{n(r.items_stale)}</td>
-                    <td className="num"><code>{r.created_by}</code></td>
+                    <td data-l={t('When')}>{when(r.created_at)}</td>
+                    <td data-l={t('Source')}>{t(r.source === 'bot' ? 'Bot' : 'Panel')}</td>
+                    <td data-l={t('Policy')}>{t(r.policy === 'overwrite' ? 'Replace' : 'Keep')}</td>
+                    <td className="num" data-l={t('Created')}>{n(r.codes_created)}</td>
+                    <td className="num" data-l={t('Overwritten')}>{n(r.codes_overwritten)}</td>
+                    <td className="num" data-l={t('Skipped')}>{n(r.codes_skipped)}</td>
+                    <td className="num" data-l={t('Stale items')}>{n(r.items_stale)}</td>
+                    <td className="num" data-l={t('By')}><code>{r.created_by}</code></td>
                   </tr>
                 ))}
               </tbody>

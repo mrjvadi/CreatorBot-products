@@ -43,8 +43,10 @@ function Body({ d, canSeeAds }: { d: Dashboard; canSeeAds: boolean }) {
         <StatTile icon={LogIn} tone="teal" label={t('Joins today')} value={n(d.joins_today)} />
         <StatTile icon={LogIn} tone="blue" label={t('Joins in 7 days')} value={n(d.joins_7d)} />
       </div>
-      {canSeeAds && <DayPlan />}
-      <NextChanges items={d.next_changes} />
+      <div className={canSeeAds ? 'pr-grid wide' : ''}>
+        {canSeeAds && <DayPlan />}
+        <NextChanges items={d.next_changes} />
+      </div>
     </>
   )
 }
@@ -62,7 +64,7 @@ function NextChanges({ items }: { items: NextChange[] }) {
           <p className="muted small">{t('Buttons that run all day, and ones with no end date, never change by themselves.')}</p>
         </Empty>
       ) : (
-        <div className="rows">
+        <div className="rows pr-rows">
           {items.map((c) => (
             <Link key={`${c.ad_id}-${c.at}`} to={`/ads/${c.ad_id}`} className="row-item next-change">
               <span className={'row-ico ' + (c.on ? 'ok' : 'warn')} aria-hidden>

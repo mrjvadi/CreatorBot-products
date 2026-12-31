@@ -8,7 +8,7 @@ export type Metric = 'joined' | 'left' | 'requested'
 /** A short local date ("۱۵ آذر" in Persian: Intl uses the Jalali calendar for fa-IR). */
 export function dayLabel(iso: string | undefined): string {
   const d = new Date((iso ?? '') + 'T00:00:00')
-  return isNaN(d.getTime()) ? (iso ?? '') : new Intl.DateTimeFormat(currentLocale, { month: 'short', day: 'numeric' }).format(d)
+  return isNaN(d.getTime()) ? (iso ?? '') : new Intl.DateTimeFormat(currentLocale, { month: 'short', day: 'numeric', numberingSystem: 'latn' }).format(d)
 }
 
 export function points(days: Day[], metric: Metric): AreaPoint[] {
