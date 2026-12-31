@@ -26,9 +26,6 @@ export function standingOf(c: Chat): Standing {
   return { ok: false, title: title ?? 'The bot cannot work in this channel', fixes: missing }
 }
 
-/** Banners cannot run in a channel that is not fine, and neither can the buttons under its posts. */
-export const canServe = (c: Chat): boolean => c.ok
-
 /** The link that opens Telegram's «add as admin» sheet with the three rights ticked. */
 export const addAsAdminLink = (botUsername: string): string =>
   `https://t.me/${botUsername}?startchannel&admin=post_messages+edit_messages+delete_messages`

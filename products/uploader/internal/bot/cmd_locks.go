@@ -99,51 +99,6 @@ func cmdGL(ctx context.Context, b *Bot, c CmdContext) string {
 
 // ── list ───────────────────────────────────────────────────────────────────
 
-func (b *Bot) glList(ctx context.Context, ls lockStore) string {
-	locks, err := ls.LockLibrary(ctx)
-	if err != nil {
-		b.log.Error("list locks", "err", err)
-		return msgTryLater
-	}
-	if len(locks) == 0 {
-		return "هنوز قفلی در کتابخانه نیست. با /gl add یکی اضافه کنید."
-	}
-	chats := make([]int64, 0, len(locks))
-	for _, l := range locks {
-		if l.Kind == forcejoin.KindChat {
-			chats = append(chats, l.ChatID)
-		}
-	}
-	usage, _ := ls.UsageCounts(ctx, chats)
-	joins, _ := ls.LockJoins(ctx)
-	var sb strings.Builder
-	fmt.Fprintf(&sb, "<b>قفل‌ها (%d)</b>\n", len(locks))
-	for _, l := range locks {
-		fmt.Fprintf(&sb, "\n<b>#%d</b> %s — %s", l.ID, html.EscapeString(lockName(l)), modeFa(l))
-		switch {
-		case l.Active:
-			sb.WriteString(" — روشن")
-		case l.OffReason == forcejoin.OffCap:
-			sb.WriteString(" — خاموش (سقف پر شد)")
-		default:
-			sb.WriteString(" — خاموش")
-		}
-		if l.Kind == forcejoin.KindChat {
-			fmt.Fprintf(&sb, "\nچت: <code>%d</code>", l.ChatID)
-			if l.MemberCap > 0 {
-				fmt.Fprintf(&sb, " — عضو جدید: %d از %d", joins[l.ID], l.MemberCap)
-			} else {
-				fmt.Fprintf(&sb, " — عضو جدید: %d", joins[l.ID])
-			}
-			fmt.Fprintf(&sb, " — کدهای دارای این قفل: %d", usage[l.ChatID])
-		} else {
-			fmt.Fprintf(&sb, "\nلینک: %s", html.EscapeString(l.URL))
-		}
-		sb.WriteString("\n")
-	}
-	return sb.String()
-}
-
 func modeFa(l forcejoin.Lock) string {
 	if l.Kind == forcejoin.KindLink {
 		return "لینک"

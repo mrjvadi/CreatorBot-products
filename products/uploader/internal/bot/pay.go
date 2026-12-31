@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"html"
-	"strings"
 	"sync/atomic"
 	"time"
 
@@ -163,5 +162,3 @@ func (b *Bot) planKeyboard(ctx context.Context, plans []pay.Plan, back string) *
 }
 
 func esc(s string) string { return html.EscapeString(s) }
-
-func trimArgs(s string) []string { return strings.Fields(s) }

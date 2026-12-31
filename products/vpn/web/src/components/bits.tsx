@@ -48,11 +48,6 @@ export function SearchBox({ value, onChange, placeholder }: { value: string; onC
   )
 }
 
-export function ErrorLine({ error }: { error: string }) {
-  const { t } = useT()
-  return error ? <Notice kind="error">{t(error)}</Notice> : null
-}
-
 export function LoadMore({ more, loading, onClick }: { more: boolean; loading: boolean; onClick: () => void }) {
   const { t } = useT()
   if (!more) return null

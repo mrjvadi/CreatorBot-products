@@ -44,3 +44,11 @@
   (روش rel14/rel15 به صورت عمومی). انتشار روی سرور همچنان اجازهٔ جدا می‌خواهد.
 - کد مشترک داخل هر ربات کامپایل می‌شود؛ سرویس مرکزی نیست، تا خرابی یک نقطه همهٔ ربات‌ها را نخواباند و دادهٔ مشتری‌ها جدا بماند.
   پس یک اصلاح = یک بار کد + یک انتشار همگانی. سیاست فعلی creator: ارتقای اجباری گروهی فقط برای نسخهٔ امنیتی (تصمیم مالک ۲۰۲۶-۱۱-۱۱).
+
+## Entitlement environment (kit, test and local stack only)
+
+| Name | Meaning |
+|---|---|
+| `ENTITLEMENT_FAKE_MODE` | `1` together with the service fake flag allows purchase while no price is set; local fake data only, never set in production |
+| `ENTITLEMENT_ALLOW_PLAIN_NATS` | `1` allows a plaintext NATS URL outside loopback; local stack only, production must use TLS |
+| `ENTITLEMENT_ALLOW_ANON_NATS` | `1` allows connecting without the per-instance NKey seed; local stack only, production must carry the instance identity |

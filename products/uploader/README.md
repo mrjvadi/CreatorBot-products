@@ -507,3 +507,11 @@ PRODUCT_MIGRATE_DSN=... uploaderd migrate status     # applied / pending / MODIF
   (فقط اجازهٔ رد شدن از محافظ می‌دهد، نه دسترسی به داده). در لاگ، پاسخِ API و پشتیبان نیست.
 - بلیت یک‌بارمصرف است (Redis؛ بدونِ Redis درون‌فرایند). کدی که با `gt1` شروع شود ساخته نمی‌شود (موجودها کار می‌کنند).
 - migration تازه: `0015_guardian.sql` (job `uploaderd migrate` آن را اعمال می‌کند؛ نیازی به baseline نیست).
+
+## paneldev environment (development only, never production)
+
+| Name | Meaning |
+|---|---|
+| `PANELDEV_DSN` | required Postgres DSN of the throwaway panel development database |
+| `PANELDEV_OWNER_DSN` | optional owner DSN used only to clear the append-only wallet ledger before a re-seed |
+| `PANELDEV_EMOJI` | optional directory of demo emoji files; empty skips the emoji demo seed |

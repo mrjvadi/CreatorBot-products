@@ -226,32 +226,6 @@ func cmdPaySet(ctx context.Context, b *Bot, c CmdContext) string {
 	return "ذخیره شد."
 }
 
-func (b *Bot) payStatus(ctx context.Context, svc *payment.Service) string {
-	on, ready, err := svc.Ready(ctx)
-	if err != nil {
-		return msgTryLater
-	}
-	var sb strings.Builder
-	sb.WriteString("<b>روش‌های پرداخت</b>\n")
-	for _, m := range pay.Offered {
-		state := "خاموش"
-		switch {
-		case on[m] && ready[m]:
-			state = "فعال"
-		case on[m]:
-			state = "روشن ولی ناقص (تنظیم نشده)"
-		case ready[m]:
-			state = "تنظیم شده، خاموش"
-		}
-		fmt.Fprintf(&sb, "• %s: %s\n", m.Fa(), state)
-	}
-	if !svc.KeyAvailable() {
-		sb.WriteString("\nکلید رمزنگاری روی سرور تنظیم نیست؛ کلید درگاه‌ها ذخیره نمی‌شود.")
-	}
-	sb.WriteString("\n" + usagePaySet)
-	return sb.String()
-}
-
 func (b *Bot) payKey(ctx context.Context, svc *payment.Service, c CmdContext, args []string) string {
 	if len(args) == 0 || !pay.Method(strings.ToLower(args[0])).Gateway() {
 		return usagePaySet

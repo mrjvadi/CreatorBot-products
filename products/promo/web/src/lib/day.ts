@@ -34,8 +34,3 @@ export function minuteOf(day: string, ms: number): number {
   return (ms - (Date.UTC(y, m - 1, d) - 210 * 60000)) / 60000
 }
 
-/** The weekday (Sunday = 0) of a day. */
-export function weekdayOf(day: string): number {
-  const [y, m, d] = parts(day)
-  return new Date(Date.UTC(y, m - 1, d)).getUTCDay()
-}

@@ -1,7 +1,7 @@
 // Small pieces the services pages share.
 import { useState } from 'react'
 import { describe } from '@kit/lib'
-import type { Action, ActionResult } from '../../api'
+import type { Action } from '../../api'
 
 /** A green dot with its words: colour is never the only signal. */
 export function Dot({ on, label }: { on: boolean; label: string }) {
@@ -20,10 +20,5 @@ export function makeKey(): string {
 }
 
 export const KEYED: Action['type'][] = ['add_gb', 'reduce_gb', 'add_days', 'renew']
-
-/** The Persian sentence of a failed action; the server already wrote it. */
-export function resultLine(r: ActionResult, t: (k: string) => string): string {
-  return r.message || t(r.ok ? 'Done' : 'Failed')
-}
 
 export { describe }

@@ -259,20 +259,6 @@ func bcShort(bc store.Broadcast) string {
 	return s
 }
 
-func bcOptionsText(bc store.Broadcast) string {
-	var parts []string
-	if bc.Pin {
-		parts = append(parts, "سنجاق می‌شود")
-	}
-	if bc.AutoDeleteAfter > 0 {
-		parts = append(parts, fmt.Sprintf("بعد از %d دقیقه حذف می‌شود", int(bc.AutoDeleteAfter/time.Minute)))
-	}
-	if len(parts) == 0 {
-		return ""
-	}
-	return " (" + strings.Join(parts, "، ") + ")"
-}
-
 func bcErrorFa(e string) string {
 	switch {
 	case e == "unreachable":

@@ -41,11 +41,6 @@ type Pinner interface {
 	PinChatMessage(ctx context.Context, chatID, messageID int64, silent bool) error
 }
 
-// LinkMaker creates invite links (Lane C).
-type LinkMaker interface {
-	CreateChatInviteLink(ctx context.Context, chatID int64, o tg.InviteLinkOpts) (tg.ChatInviteLink, error)
-}
-
 // ChatLooker resolves a chat by id or @username (Lane C).
 type ChatLooker interface {
 	GetChat(ctx context.Context, ref string) (tg.Chat, error)
@@ -66,6 +61,5 @@ type UpdatesFor interface {
 
 func (b *Bot) copier() (Copier, bool)         { c, ok := b.tg.(Copier); return c, ok }
 func (b *Bot) pinner() (Pinner, bool)         { c, ok := b.tg.(Pinner); return c, ok }
-func (b *Bot) linkMaker() (LinkMaker, bool)   { c, ok := b.tg.(LinkMaker); return c, ok }
 func (b *Bot) chatLooker() (ChatLooker, bool) { c, ok := b.tg.(ChatLooker); return c, ok }
 func (b *Bot) optSender() (OptSender, bool)   { c, ok := b.tg.(OptSender); return c, ok }

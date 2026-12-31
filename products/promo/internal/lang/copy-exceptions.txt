@@ -1,0 +1,1 @@
+# No copy exceptions for this bot. One row per exception: lang key rule reason.

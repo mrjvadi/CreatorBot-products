@@ -11,7 +11,6 @@ import (
 
 	"github.com/mrjvadi/platform-sdk-go/tg"
 
-	"github.com/mrjvadi/products/uploader/internal/admin"
 	"github.com/mrjvadi/products/uploader/internal/bot/ui"
 	"github.com/mrjvadi/products/uploader/internal/code"
 	"github.com/mrjvadi/products/uploader/internal/store"
@@ -239,9 +238,6 @@ func stateLine(c code.Code, now time.Time) string {
 	}
 	return ui.Status(ui.DotActive, "فعال")
 }
-
-// pickAdmin re-checks, inside a handler, that the admin still holds perm.
-func hasPerm(c CallbackCtx, p admin.Permission) bool { return c.IsAdmin && c.Admin.Can(p) }
 
 // fmtWait is a countdown or age for a line: «3 روز دیگر».
 func (b *Bot) rel(t time.Time) string { return ui.Relative(t, b.now()) }
