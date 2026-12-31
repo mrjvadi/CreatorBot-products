@@ -75,8 +75,13 @@ func changeOf(h Host, l link, account Account, pick Rand) change {
 		return s
 	}
 	c := change{address: server(h.Address), sni: server(h.SNI), host: server(h.HostHeader), path: clean(h.Path),
-		remark: clean(Expand(h.Remark, values)), security: h.Security, alpn: strings.Join(h.ALPN, ","),
+		remark: strings.TrimSpace(clean(Expand(h.Remark, values))), security: h.Security, alpn: strings.Join(h.ALPN, ","),
 		fingerprint: h.Fingerprint, insecure: h.AllowInsecure}
+	if c.remark == "" {
+		// A remark of server variables alone can expand to nothing on
+		// this line; the panel's name is never the fallback (LAW-BOT-VPN-11).
+		c.remark = NeutralName
+	}
 	if h.Port > 0 && h.Port <= 65535 {
 		c.port = h.Port
 	}

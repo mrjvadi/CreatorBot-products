@@ -12,6 +12,7 @@ export function LineText({ line }: { line: SubChoice | undefined }) {
       <span className="meta">
         <span className="pill info">{line.panel}</span>
         <bdi dir="ltr">{[line.inbound_name, line.address].filter(Boolean).join(' · ')}</bdi>
+        {!line.remark && <span>{t('No host: the panel’s address and name are sent; renaming a host does not change this line.')}</span>}
       </span>
     </span>
   )

@@ -137,7 +137,8 @@ func decode64(s string) ([]byte, bool) {
 }
 
 func parseVMess(raw string) (link, bool) {
-	body, ok := decode64(raw[len("vmess://"):])
+	text, _, _ := strings.Cut(raw[len("vmess://"):], "#")
+	body, ok := decode64(text)
 	var m map[string]any
 	if !ok || json.Unmarshal(body, &m) != nil || m == nil {
 		return nil, false

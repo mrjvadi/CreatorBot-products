@@ -24,6 +24,8 @@ const dict: Record<string, string> = {
   'These products leave their current sub: {names}': 'این محصولات از ساب فعلی خود جدا می‌شوند: {names}',
   'A line that is gone': 'کانفیگی که دیگر نیست',
   'The panel’s own line': 'خط خود پنل',
+  'No host: the panel’s address and name are sent; renaming a host does not change this line.':
+    'بدون هاست: آدرس و نام پنل فرستاده می‌شود؛ تغییر نام هاست این خط را عوض نمی‌کند.',
   'Order the customer sees ({n})': 'ترتیبی که مشتری می‌بیند ({n})',
   'Choose configs below. With none, customers get their usual configs.': 'از فهرست پایین کانفیگ انتخاب کنید. اگر خالی باشد مشتری کانفیگ‌های همیشگی را می‌گیرد.',
   'Move {name} up': 'بردن {name} به بالا',

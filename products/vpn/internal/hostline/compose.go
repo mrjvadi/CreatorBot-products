@@ -1,5 +1,7 @@
 package hostline
 
+import "slices"
+
 // Composing a list of our own order from the lines of an account: each pick
 // is one inbound, with a host of ours or with the panel's lines as they are.
 
@@ -71,7 +73,15 @@ func (s *Source) Hosted(at int, h Host, account Account, pick Rand) []string {
 	for _, i := range s.of(at) {
 		l := s.parsed[i]
 		if _, opaque := l.(opaque); opaque {
-			kept = append(kept, s.links[i]) // a host cannot rewrite it; it stays
+			// A host cannot rewrite its connection, but the chosen host's
+			// name still stands on it, never the panel's (LAW-BOT-VPN-11).
+			line, ok := renameOnly(l, expandedName(h.Remark, l, account))
+			if !ok {
+				line = neutralLine(s.links[i])
+			}
+			if !slices.Contains(kept, line) {
+				kept = append(kept, line)
+			}
 			continue
 		}
 		key := family(l.scheme()) + "|" + transportOf(l)

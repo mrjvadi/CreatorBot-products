@@ -12,21 +12,49 @@ import (
 
 // Rewrite makes the lines of an account. For each inbound with a host on for
 // this account, one of its lines is the base and its lines are replaced by one
-// per host; every other line stays as the panel gave it, and so does a line
-// that cannot be tied to one inbound.
+// per host. A line that cannot be tied to one inbound, and a line of a kind
+// hosts cannot rewrite, keeps its connection fields and takes the owner's
+// name where that name is certain, else a neutral name: the panel's name is
+// never served where a real host exists (LAW-BOT-VPN-11).
 func Rewrite(links []string, inbounds []Inbound, account Account, pick Rand) []string {
+	out, _ := RewriteChecked(links, inbounds, account, pick)
+	return out
+}
+
+// RewriteChecked is Rewrite, also saying whether some line's name could not
+// be told for certain, so the caller can warn the owner.
+func RewriteChecked(links []string, inbounds []Inbound, account Account, pick Rand) ([]string, bool) {
 	groups := map[string]*group{}
 	keys := make([]string, len(links))
+	named := map[int]string{}
+	uncertain := false
 	for i, raw := range links {
 		l, ok := parse(raw)
-		if !ok || IsInfo(raw) {
+		if IsInfo(raw) {
 			continue
 		}
-		if _, opaque := l.(opaque); opaque {
-			continue // kept exactly as given; a display host stands beside it below
+		if !ok {
+			// A line that cannot be read still must not carry the
+			// panel's name where a real host exists (LAW-BOT-VPN-11).
+			if anyRealHost(inbounds, account) {
+				named[i], uncertain = neutralLine(raw), true
+			}
+			continue
 		}
 		at := bind(l, inbounds)
-		if at < 0 {
+		if _, opaque := l.(opaque); opaque || at < 0 {
+			var fits []Inbound
+			if at >= 0 {
+				fits = []Inbound{inbounds[at]}
+			} else {
+				for _, in := range inbounds {
+					if possible(l, in) {
+						fits = append(fits, in)
+					}
+				}
+			}
+			line, unsure := renamed(raw, l, fits, inbounds, account)
+			named[i], uncertain = line, uncertain || unsure
 			continue
 		}
 		hosts := visible(inbounds[at].Hosts, account.Status)
@@ -44,7 +72,7 @@ func Rewrite(links []string, inbounds []Inbound, account Account, pick Rand) []s
 			g.base = l
 		}
 	}
-	out := emit(links, keys, groups, account, pick)
+	out := emit(links, keys, groups, named, account, pick)
 	// A display host whose inbound gave no tied line still stands beside the
 	// real lines; alone it is never served (LAW-BOT-VPN-09).
 	real := false
@@ -73,7 +101,7 @@ func Rewrite(links []string, inbounds []Inbound, account Account, pick Rand) []s
 			}
 		}
 	}
-	return out
+	return out, uncertain
 }
 
 type group struct {
@@ -82,13 +110,16 @@ type group struct {
 	done  bool
 }
 
-func emit(links, keys []string, groups map[string]*group, account Account, pick Rand) []string {
+func emit(links, keys []string, groups map[string]*group, named map[int]string, account Account, pick Rand) []string {
 	out := []string{}
 	shown := map[int64]bool{} // each display host once, however many groups its inbound makes
 	for i, raw := range links {
 		g := groups[keys[i]]
 		switch {
 		case g == nil:
+			if line, ok := named[i]; ok {
+				raw = line
+			}
 			out = append(out, raw)
 		case !g.done:
 			g.done = true

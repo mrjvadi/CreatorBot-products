@@ -241,13 +241,60 @@ func (k *Keeper) servingOurs(ctx context.Context, v store.Service, plan store.Pl
 	now := k.Now()
 	account := hostline.Account{Username: v.Username, Status: v.ShownStatus(now), Used: v.UsedBytes, Total: v.VolumeBytes,
 		Expires: v.ExpiresAt, Now: now}
-	out := woven([][]string{real}, plan.Info, account)
 	all, err := k.Store.Configs(ctx)
 	if err != nil {
 		return nil, err
 	}
+	// The fallback takes the same naming pipeline as the composed list:
+	// our hosts on the serving lines, never the panel's name where a real
+	// host exists (LAW-BOT-VPN-11). Unreadable hosts fail closed.
+	inbounds, err := k.fallbackInbounds(ctx, v, plan, all)
+	if err != nil {
+		return nil, err
+	}
+	real, uncertain := hostline.RewriteChecked(real, inbounds, account, rand.IntN)
+	if uncertain {
+		k.Log.Warn("subs: a line's host name is not certain; neutral name served, check the inbound details", "service", v.ID)
+	}
+	out := woven([][]string{real}, plan.Info, account)
 	// Picked display hosts are not in this list yet, so they come too.
 	return k.withDisplayHosts(ctx, plan, all, account, out, true)
+}
+
+// fallbackInbounds are the inbounds of the plan's configs and the service's
+// own configs, with their hosts, for naming the serving lines.
+func (k *Keeper) fallbackInbounds(ctx context.Context, v store.Service, plan store.Plan, all []store.Config) ([]hostline.Inbound, error) {
+	wanted := map[int]bool{}
+	for _, e := range plan.Lines {
+		wanted[e.Config.ID] = true
+	}
+	own, err := k.Store.ServiceConfigs(ctx, v.ID)
+	if err != nil {
+		return nil, err
+	}
+	for _, c := range own {
+		wanted[c.ID] = true
+	}
+	var out []hostline.Inbound
+	for _, c := range all {
+		if !wanted[c.ID] {
+			continue
+		}
+		hosts, err := k.Store.ConfigHosts(ctx, c.ID)
+		if err != nil {
+			return nil, err
+		}
+		for _, in := range c.Listeners() {
+			got := hostline.Inbound{Protocol: in.Protocol, Network: in.Network, Security: in.Security, Path: in.Path, Port: in.Port}
+			for _, h := range hosts {
+				if h.Inbound == in.Key {
+					got.Hosts = append(got.Hosts, h.Host)
+				}
+			}
+			out = append(out, got)
+		}
+	}
+	return out, nil
 }
 
 // serving are the panels' own lines of the accounts that are switched on.

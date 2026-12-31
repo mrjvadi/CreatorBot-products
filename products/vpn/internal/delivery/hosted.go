@@ -61,7 +61,11 @@ func (r *Resolver) Lines(ctx context.Context, v store.Service, p store.Panel, li
 		return links, false, nil
 	}
 	// which of several addresses a line gets is load spreading, not a secret
-	return hostline.Rewrite(links, in, r.variables(v), rand.IntN), true, nil
+	out, uncertain := hostline.RewriteChecked(links, in, r.variables(v), rand.IntN)
+	if uncertain {
+		slog.Default().Warn("delivery: a line's host name is not certain; neutral name served, check the inbound details", "service", v.ID)
+	}
+	return out, true, nil
 }
 
 // hosted answers for a service with hosts; false when it has none or its lines

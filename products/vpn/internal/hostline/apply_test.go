@@ -132,7 +132,7 @@ func TestOnlyHostsThatAreOnForTheAccountMakeLines(t *testing.T) {
 		{Protocol: "trojan", Port: 2083, Hosts: []hostline.Host{host(func(h *hostline.Host) { h.Enabled = false })}},
 	}
 	got := hostline.Rewrite(links, in, acc, first)
-	if len(got) != 4 || !strings.HasSuffix(got[1], "#second") || got[2] != links[1] || got[3] != links[2] {
+	if len(got) != 4 || !strings.HasSuffix(got[1], "#second") || got[2] != links[1] || got[3] != "wireguard://x#VPN" {
 		t.Fatalf("%q", got)
 	}
 }
@@ -226,7 +226,8 @@ func TestSeveralPanelLinesOfOneInboundGiveOneBase(t *testing.T) {
 }
 
 // A group holds several inbounds: each line is tied to its own, and one that
-// cannot be told apart is left alone.
+// cannot be told apart keeps its connection and takes a neutral name, never
+// the panel's (LAW-BOT-VPN-11).
 func TestAGroupOfSeveralInbounds(t *testing.T) {
 	links := []string{
 		vlessLine("tcp", "reality", 443, "a.panel", "reality-1"), vlessLine("tcp", "reality", 4443, "b.panel", "reality-2"),
@@ -239,7 +240,7 @@ func TestAGroupOfSeveralInbounds(t *testing.T) {
 		{Protocol: "vless", Network: "tcp", Security: "none", Port: 8880, Hosts: []hostline.Host{named("P")}},
 	}
 	got := names(t, hostline.Rewrite(links, in, acc, first))
-	want := "R@own.example.com:443 W@own.example.com:8080 unclear@c.panel:9999 sample@a.panel:2053"
+	want := "R@own.example.com:443 W@own.example.com:8080 VPN@c.panel:9999 VPN@a.panel:2053"
 	if got != want {
 		t.Error(got)
 	}
@@ -253,7 +254,9 @@ func TestAnInboundNobodyDescribedKeepsEachKindOfLine(t *testing.T) {
 		t.Error(got)
 	}
 	two := []hostline.Inbound{{Hosts: []hostline.Host{named("H")}}, {}}
-	if got := hostline.Rewrite(links, two, acc, first); strings.Join(got, " ") != strings.Join(links, " ") {
+	// Connection fields are never guessed; with the name not certain the
+	// panel's name is dropped for a neutral one (LAW-BOT-VPN-11).
+	if got := names(t, hostline.Rewrite(links, two, acc, first)); got != "VPN@a.panel:443 VPN@a.panel:444 VPN@a.panel:2053" {
 		t.Error("lines of two unknown inbounds were guessed", got)
 	}
 }

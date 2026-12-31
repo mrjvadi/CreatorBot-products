@@ -147,7 +147,15 @@ func TestOpaqueRealLinesStandInAComposedList(t *testing.T) {
 		}
 		got := s.Hosted(0, Host{Enabled: true, Remark: "fast", Address: []string{"b.example"}},
 			Account{Status: "active"}, func(int) int { return 0 })
-		if len(got) != 1 || got[0] != tc.line {
+		// The connection stays; the chosen host's name stands on it
+		// (LAW-BOT-VPN-11). An SSR body that does not decode takes the
+		// neutral name, never the panel's.
+		want := "#fast"
+		if tc.protocol == "ssr" {
+			want = "#VPN"
+		}
+		if len(got) != 1 || !strings.HasSuffix(got[0], want) ||
+			strings.TrimSuffix(got[0], want) != strings.TrimSuffix(tc.line, "#"+strings.Split(tc.line, "#")[1]) {
 			t.Fatalf("%s hosted: %v", tc.protocol, got)
 		}
 	}
@@ -158,7 +166,8 @@ func TestOpaqueRealLinesStandInAComposedList(t *testing.T) {
 		{ID: 7, Enabled: true, Remark: "fast", Address: []string{"b.example"}},
 	}}}
 	got := Rewrite(links, in, Account{Status: "active"}, func(int) int { return 0 })
-	if len(got) != 3 || got[0] != links[0] || got[1] != links[1] || !IsInfo(got[2]) {
+	if len(got) != 3 || got[0] != "wireguard://k1@wg.example.com:51820#fast" ||
+		got[1] != "wireguard://k2@wg.example.com:51820#fast" || !IsInfo(got[2]) {
 		t.Fatalf("wireguard configs: %v", got)
 	}
 }
