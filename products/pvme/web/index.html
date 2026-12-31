@@ -48,8 +48,10 @@ input,textarea,select{width:100%;padding:12px;border-radius:12px;border:1px soli
 <script>
 const tg=window.Telegram&&Telegram.WebApp; if(tg){tg.ready();tg.expand();}
 let filter='',current=0,lang='fa',settings=null,isAdmin=false;
+const DEMO=new URLSearchParams(location.search).get('demo')==='1';
 function headers(){const h={'Content-Type':'application/json'};
- if(tg&&tg.initData)h['X-Init-Data']=tg.initData;
+ if(DEMO)h['X-Demo-User']='1';
+ if(tg&&tg.initData)h['X-Init-Data']=tg.initData; return h;}
 async function api(p,m,b){const r=await fetch(p,{method:m||'GET',headers:headers(),body:b?JSON.stringify(b):undefined});
  if(!r.ok)throw new Error((await r.json()).error||r.status); return r.json();}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -128,5 +130,6 @@ async function saveSettings(){const st={...settings,welcome_fa:wfa.value,welcome
  settings=await api('/api/admin/settings','POST',st);alert('Saved');}
 document.getElementById('chats').addEventListener('click',e=>{const el=e.target.closest('.chat');if(el)openChat(+el.dataset.id,el.dataset.name);});
 let seq=0;
+if(DEMO){const d=document.createElement('div');d.className='card';d.textContent='داده تست (دمو) — Test data (demo)';document.getElementById('list').prepend(d);}
 loadMe().then(loadChats);
 </script></body></html>
