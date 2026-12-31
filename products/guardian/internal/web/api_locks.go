@@ -2,6 +2,7 @@ package web
 
 import (
 	"context"
+	"github.com/mrjvadi/products/kit/plantype"
 	"net/http"
 
 	"github.com/mrjvadi/products/guardian/internal/admin"
@@ -26,7 +27,7 @@ func (h *Handler) lockRoutes(m *http.ServeMux) {
 			Bot:    func() string { return h.BotUsername }})
 	}
 	forcejoin.Routes(m, forcejoin.HTTP{
-		Service: forcejoin.Service{Repo: repo, Verifier: verifier, LinkName: linkName},
+		Service: forcejoin.Service{PlanProvider: plantype.Shared().Plan, Repo: repo, Verifier: verifier, LinkName: linkName},
 		Allow:   allow,
 		Off:     func(ctx context.Context) bool { return !h.Features.On(ctx, texts.FeatureLock) },
 	})

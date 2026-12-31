@@ -11,6 +11,7 @@ import (
 	"github.com/mrjvadi/platform-sdk-go/tg"
 
 	"github.com/mrjvadi/products/kit/forcejoin"
+	"github.com/mrjvadi/products/kit/plantype"
 	"github.com/mrjvadi/products/uploader/internal/admin"
 	"github.com/mrjvadi/products/uploader/internal/bot/ui"
 	"github.com/mrjvadi/products/uploader/internal/lockverify"
@@ -219,6 +220,9 @@ func (b *Bot) glSaveChat(ctx context.Context, ls lockStore, by int64, ref string
 // glSave verifies the chat (by ref, or the chat already in hand from a
 // forward) and stores it as a lock. msg, when set, says why it did not work.
 func (b *Bot) glSave(ctx context.Context, ls lockStore, by int64, ref string, chat tg.Chat, o glAddOpts) (forcejoin.Lock, string) {
+	if o.mode == forcejoin.Mandatory && !plantype.Gate(plantype.Shared().Plan()) {
+		return forcejoin.Lock{}, "در پلن پولی عضویت اجباری استفاده نمی‌شود."
+	}
 	api, ok := b.tg.(lockverify.API)
 	if !ok {
 		return forcejoin.Lock{}, msgGLUnavailable

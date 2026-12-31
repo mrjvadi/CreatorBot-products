@@ -3,6 +3,7 @@ package bot
 import (
 	"context"
 	"fmt"
+	"github.com/mrjvadi/products/kit/plantype"
 	"html"
 	"strconv"
 	"time"
@@ -72,6 +73,9 @@ func locksEvidence(ctx context.Context, b *Bot, c code.Code, user int64, ev *gat
 	if err != nil {
 		b.log.Error("read locks", "err", err)
 		b.noteError(err)
+		if !plantype.Gate(plantype.Shared().Plan()) {
+			return false // paid: mandatory join not used, even on read error
+		}
 		ev.Sponsored = append(append([]int64(nil), ev.Sponsored...), failClosedChat)
 		return true
 	}
@@ -92,7 +96,7 @@ func locksEvidence(ctx context.Context, b *Bot, c code.Code, user int64, ev *gat
 			in, known := b.isMember(ctx, l.ChatID, user)
 			switch {
 			case !known:
-				if l.Mode == forcejoin.Mandatory {
+				if l.Mode == forcejoin.Mandatory && plantype.Gate(plantype.Shared().Plan()) {
 					unverifiable = true
 				}
 			default:
@@ -105,7 +109,7 @@ func locksEvidence(ctx context.Context, b *Bot, c code.Code, user int64, ev *gat
 		if in, known := ev.Member[l.ChatID]; known {
 			b.observeLock(ctx, user, l.ID, in)
 		}
-		if l.Mode == forcejoin.Mandatory {
+		if l.Mode == forcejoin.Mandatory && plantype.Gate(plantype.Shared().Plan()) {
 			required = append(required, l.ChatID)
 		} else {
 			optional = append(optional, l.ChatID)
@@ -124,6 +128,9 @@ func locksEvidence(ctx context.Context, b *Bot, c code.Code, user int64, ev *gat
 // library cannot be read it answers true: no list is the safe answer. A
 // mandatory ad with a chat gates every code the same way.
 func (b *Bot) libraryGatesEverything(ctx context.Context) bool {
+	if !plantype.Gate(plantype.Shared().Plan()) {
+		return b.adsGateEverything(ctx) // paid: mandatory join not used
+	}
 	ls, ok := b.locks()
 	if !ok || !b.switchedOn(ctx, switches.Lock) {
 		return b.adsGateEverything(ctx)

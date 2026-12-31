@@ -2,6 +2,7 @@ package bot
 
 import (
 	"context"
+	"github.com/mrjvadi/products/kit/plantype"
 	"strings"
 	"time"
 
@@ -67,7 +68,7 @@ func (b *Bot) newWall(cfg *ForceJoin) (*forcejoin.Engine, error) {
 	if cfg == nil {
 		return nil, nil
 	}
-	return forcejoin.New(forcejoin.Config{Members: cfg.Members, Chats: cfg.Chats, Now: b.now, Log: b.log,
+	return forcejoin.New(forcejoin.Config{PlanProvider: plantype.Shared().Plan, Members: cfg.Members, Chats: cfg.Chats, Now: b.now, Log: b.log,
 		CacheFor: time.Minute, Unverifiable: b.lockBroken})
 }
 

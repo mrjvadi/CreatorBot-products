@@ -2,6 +2,7 @@ package web
 
 import (
 	"context"
+	"github.com/mrjvadi/products/kit/plantype"
 	"net/http"
 
 	"github.com/mrjvadi/products/kit/forcejoin"
@@ -30,7 +31,7 @@ func (h *Handler) lockRoutes(m router) {
 	allow := func(r *http.Request) bool { return adminOf(r).Can(admin.Settings) }
 	sub := http.NewServeMux()
 	forcejoin.Routes(sub, forcejoin.HTTP{
-		Service: forcejoin.Service{Repo: cfg.Repo, LinkName: "vpn",
+		Service: forcejoin.Service{PlanProvider: plantype.Shared().Plan, Repo: cfg.Repo, LinkName: "vpn",
 			Verifier: forcejoin.Verifier{API: cfg.API, BotID: cfg.BotID}},
 		Allow: allow, Read: allow,
 		Off: func(ctx context.Context) bool { return !sw.On(ctx, switches.ForceJoin) },

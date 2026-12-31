@@ -10,6 +10,7 @@ import (
 	"cmp"
 	"context"
 	"errors"
+	"github.com/mrjvadi/products/kit/plantype"
 	"log/slog"
 	"net/url"
 	"strings"
@@ -167,7 +168,7 @@ func New(t Telegram, s Store, cfg Config, now func() time.Time, log *slog.Logger
 		cfg.Lang = l
 	}
 	b := &Bot{tg: t, st: s, cfg: cfg, now: now, log: log}
-	engine := forcejoin.Config{Members: cfg.Members, Chats: t, Now: now, Log: log, Unverifiable: b.lockBroken}
+	engine := forcejoin.Config{PlanProvider: plantype.Shared().Plan, Members: cfg.Members, Chats: t, Now: now, Log: log, Unverifiable: b.lockBroken}
 	if x := cfg.Reports; x != nil {
 		engine.Observe = x.Observe
 		x.Notify = b.TellLockAdmins
