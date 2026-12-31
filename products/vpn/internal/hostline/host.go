@@ -18,6 +18,23 @@ type Host struct {
 	SNIAsHost     bool     `json:"sni_as_host"`
 	Enabled       bool     `json:"enabled"`
 	Status        []string `json:"status"` // account states it is shown to; empty = all
+	// Display is a demo host (LAW-BOT-VPN-09): it makes its own VLESS line
+	// to 127.0.0.1:1 beside the real lines and connects nowhere.
+	Display bool `json:"display"`
+}
+
+// Normalized forces a display host to its local address and clears every
+// other connection field, whatever was sent (LAW-BOT-VPN-09).
+func (h Host) Normalized() Host {
+	if !h.Display {
+		return h
+	}
+	h.Address = []string{InfoHost}
+	h.Port = InfoPort
+	h.SNI, h.HostHeader, h.ALPN = []string{}, []string{}, []string{}
+	h.Path, h.Security, h.Fingerprint = "", "", ""
+	h.AllowInsecure, h.SNIAsHost = false, false
+	return h
 }
 
 // Inbound is one inbound of a service's configs and its hosts. An empty

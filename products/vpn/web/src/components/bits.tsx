@@ -2,7 +2,6 @@
 import type { ReactNode } from 'react'
 import { Search } from 'lucide-react'
 import { useT } from '@kit/i18n'
-import { Notice } from '@kit/ui'
 import type { Money } from '../api'
 import { entries, money } from '../lib/fmt'
 

@@ -37,18 +37,19 @@ export function HostForm({ config, inbound, host, options, onCancel, onSaved }: 
       <Field label={t('Name shown to the customer')}>
         <input value={d.remark} maxLength={200} onFocus={() => (focus.current = 'remark')} onChange={(e) => set('remark', e.target.value)} placeholder="🇩🇪 {USERNAME}" {...f.bad('remark')} />
       </Field>
-      <Field label={t('Address')} hint={t('Domain or IP. Several: separate with a comma, one is picked each time. * becomes a random name.')}>
+      {d.display && <Notice kind="info">{t('Display only: it stands in the customer’s configs and subscription at 127.0.0.1:1 and connects nowhere. Anyone with the subscription link can read the values in its name.')}</Notice>}
+      {!d.display && <Field label={t('Address')} hint={t('Domain or IP. Several: separate with a comma, one is picked each time. * becomes a random name.')}>
         <input className="ltr" autoComplete="off" value={d.address} onFocus={() => (focus.current = 'address')} onChange={(e) => set('address', e.target.value)} placeholder="cdn.example.com" {...f.bad('address')} />
-      </Field>
+      </Field>}
       <details className="var-box">
         <summary>{t('Insert a variable')}</summary>
         <div className="vars">
-          {options.variables.map((v) => (
+          {(d.display ? options.info_variables : options.variables).map((v) => (
             <button key={v} type="button" className="chip" dir="ltr" onClick={() => insert(v)}>{`{${v}}`}</button>
           ))}
         </div>
       </details>
-      <div className="two-fields">
+      {!d.display && <div className="two-fields">
         {text('port', t('Port'), inbound.port, 'port')}
         {text('sni', 'SNI', inbound.sni, 'sni')}
         {text('host_header', 'Host', inbound.host, 'host_header')}
@@ -63,9 +64,9 @@ export function HostForm({ config, inbound, host, options, onCancel, onSaved }: 
             {options.fingerprints.map((s) => <option key={s} value={s}>{s || t('as the inbound') + (inbound.fingerprint ? ` (${inbound.fingerprint})` : '')}</option>)}
           </select>
         </Field>
-      </div>
+      </div>}
       <Switch label={t('Use this host')} checked={d.enabled} onChange={(v) => set('enabled', v)} />
-      <HostAdvanced d={d} set={set} options={options} alpn={inbound.alpn} />
+      {!d.display && <HostAdvanced d={d} set={set} options={options} alpn={inbound.alpn} />}
       <Preview config={config.id} inbound={inbound.key} draft={d} />
       {f.error && <Notice kind="error">{t(f.error)}</Notice>}
       <div className="host-actions">

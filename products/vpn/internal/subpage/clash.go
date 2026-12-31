@@ -72,9 +72,8 @@ func profileYAML(proxies [][]kv) string {
 		b.WriteString("proxies: []\nproxy-groups: []\nrules:\n  - MATCH,DIRECT\n")
 		return b.String()
 	}
-	b.WriteString("proxies:\n")
 	// A display line connects to nothing: nothing may pick it by itself, so it
-	// is only in the manual group, after the real ones.
+	// is only in the manual group, after the real ones, and never alone.
 	var nm, shown []string
 	for _, p := range proxies {
 		if isShown(p) {
@@ -82,13 +81,13 @@ func profileYAML(proxies [][]kv) string {
 		} else {
 			nm = append(nm, p[0].V.(string))
 		}
-		writeMap(&b, "  - ", "    ", p)
 	}
 	if len(nm) == 0 {
-		b.WriteString("proxy-groups:\n")
-		writeMap(&b, "  - ", "    ", []kv{{"name", "Proxy"}, {"type", "select"}, {"proxies", append([]string{"DIRECT"}, shown...)}})
-		b.WriteString("rules:\n  - MATCH,Proxy\n")
-		return b.String()
+		return profileYAML(nil)
+	}
+	b.WriteString("proxies:\n")
+	for _, p := range proxies {
+		writeMap(&b, "  - ", "    ", p)
 	}
 	b.WriteString("proxy-groups:\n")
 	writeMap(&b, "  - ", "    ", []kv{{"name", "Proxy"}, {"type", "select"}, {"proxies", slices.Concat([]string{"Auto"}, nm, shown)}})

@@ -12,6 +12,7 @@ import (
 	"github.com/mrjvadi/products/vpn/internal/admin"
 	"github.com/mrjvadi/products/vpn/internal/botcopy"
 	"github.com/mrjvadi/products/vpn/internal/delivery"
+	"github.com/mrjvadi/products/vpn/internal/hostline"
 	"github.com/mrjvadi/products/vpn/internal/lang"
 	"github.com/mrjvadi/products/vpn/internal/panel"
 	"github.com/mrjvadi/products/vpn/internal/sales"
@@ -70,13 +71,15 @@ func (n *Notifier) Delivered(ctx context.Context, o sales.Outcome) {
 // opening line, "" when the customer is only asking again.
 func (b *Bot) deliver(ctx context.Context, chat int64, o sales.Outcome, intro string) {
 	v := o.Service
-	// An unreadable panel shows the links as the panel gave them: they work,
-	// and a delivery is never held back for a cosmetic address.
+	// An unreadable panel record fails closed: the panel's lines are never
+	// handed over raw (LAW-BOT-VPN-10).
 	p, err := b.st.Panel(ctx, v.PanelID)
+	var res delivery.Result
 	if err != nil {
 		b.log.Warn("delivery: panel unreadable", "panel", v.PanelID, "err", err)
+	} else {
+		res = b.links.For(ctx, v, p, &panel.User{SubURL: o.SubURL, Links: o.Links})
 	}
-	res := b.links.For(ctx, v, p, &panel.User{SubURL: o.SubURL, Links: o.Links})
 	if res.Kind == delivery.Nothing && intro != "" { // a delivery, not a customer asking again
 		b.alertNoLink(ctx, v)
 	}
@@ -92,8 +95,11 @@ func (b *Bot) deliver(ctx context.Context, chat int64, o sales.Outcome, intro st
 	}
 	kb := b.mineKb(ctx, "connect")
 	first := res.URL
-	if len(res.Configs) > 0 {
-		first = res.Configs[0]
+	for _, c := range res.Configs {
+		if !hostline.IsInfo(c) { // a display line is never the QR (LAW-BOT-VPN-09)
+			first = c
+			break
+		}
 	}
 	caption := parts
 	if line.key == "connect.config_one" { // only said when the QR goes with it
@@ -122,10 +128,16 @@ func connectPart(ctx context.Context, res delivery.Result) (part, []string) {
 		}
 		return linkPart("connect.link", res.URL)
 	case delivery.Configs:
-		if len(res.Configs) == 1 {
+		real := 0
+		for _, c := range res.Configs {
+			if !hostline.IsInfo(c) {
+				real++
+			}
+		}
+		if real == 1 {
 			return say("connect.config_one"), nil
 		}
-		return say("connect.configs", "count", lang.Printer(ctx).Int(int64(len(res.Configs)))), nil
+		return say("connect.configs", "count", lang.Printer(ctx).Int(int64(real))), nil
 	}
 	return say("connect.none"), nil
 }
@@ -137,11 +149,25 @@ const qrEach = 3
 // when there are few (the first one's QR went with the summary).
 func (b *Bot) sendConfigs(ctx context.Context, chat int64, configs []string) {
 	b.sendLinks(ctx, chat, configs)
-	if len(configs) > qrEach {
+	real := 0
+	for _, c := range configs {
+		if !hostline.IsInfo(c) {
+			real++
+		}
+	}
+	if real > qrEach {
 		return
 	}
-	for i, c := range configs[1:] {
-		number := bottext.Values{"number": lang.Printer(ctx).Int(int64(i + 2))}
+	shown := 0
+	for _, c := range configs {
+		if hostline.IsInfo(c) {
+			continue
+		}
+		shown++
+		if shown == 1 {
+			continue // its QR went with the summary
+		}
+		number := bottext.Values{"number": lang.Printer(ctx).Int(int64(shown))}
 		png, err := qrPNG(c)
 		if err != nil {
 			continue

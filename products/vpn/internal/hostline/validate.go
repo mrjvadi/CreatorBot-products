@@ -57,6 +57,11 @@ func within(values, allowed []string) bool {
 // Check names the first field of h that may not be stored; "" when every field
 // is in order.
 func Check(h Host) string {
+	if h.Display {
+		if _, bad := ServerVariable(h.Remark); bad {
+			return "remark"
+		}
+	}
 	bad := []struct {
 		field string
 		wrong bool

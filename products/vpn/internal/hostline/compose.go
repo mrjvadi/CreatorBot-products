@@ -18,6 +18,9 @@ func NewSource(links []string, inbounds []Inbound) *Source {
 		bound: make([]int, len(links)), inbounds: inbounds}
 	for i, raw := range links {
 		s.bound[i] = -1
+		if IsInfo(raw) {
+			continue // a display line is never a base or a real line
+		}
 		if l, ok := parse(raw); ok {
 			s.parsed[i], s.readable[i], s.bound[i] = l, true, bind(l, inbounds)
 		}
@@ -59,10 +62,18 @@ func (s *Source) Hosted(at int, h Host, account Account, pick Rand) []string {
 	if len(visible([]Host{h}, account.Status)) == 0 {
 		return nil
 	}
+	if h.Display {
+		return []string{DisplayLink(h, account)}
+	}
 	var order []string
 	base := map[string]link{}
+	var kept []string
 	for _, i := range s.of(at) {
 		l := s.parsed[i]
+		if _, opaque := l.(opaque); opaque {
+			kept = append(kept, s.links[i]) // a host cannot rewrite it; it stays
+			continue
+		}
 		key := family(l.scheme()) + "|" + transportOf(l)
 		old, ok := base[key]
 		if !ok {
@@ -72,9 +83,16 @@ func (s *Source) Hosted(at int, h Host, account Account, pick Rand) []string {
 			base[key] = l
 		}
 	}
-	var out []string
+	out := kept
 	for _, key := range order {
-		out = append(out, base[key].with(h, account, pick))
+		line := base[key].with(h, account, pick)
+		found := false
+		for _, have := range out {
+			found = found || have == line
+		}
+		if !found {
+			out = append(out, line)
+		}
 	}
 	return out
 }

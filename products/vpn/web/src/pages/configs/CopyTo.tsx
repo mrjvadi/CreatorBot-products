@@ -28,6 +28,7 @@ export function CopyTo({ host, from, configs, onDone, onCancel }: { host: Stored
         ))}
         {targets.length === 0 && <span className="muted small">{t('There is no other inbound.')}</span>}
       </div>
+      {host.display && <Notice kind="info">{t('Display only: it stands in the customer’s configs and subscription at 127.0.0.1:1 and connects nowhere. Anyone with the subscription link can read the values in its name.')}</Notice>}
       {error && <Notice kind="error">{t(error)}</Notice>}
       <div className="copy-actions">
         <button type="button" className="secondary sm" onClick={onCancel}>{t('Cancel')}</button>

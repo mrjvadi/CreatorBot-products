@@ -2,11 +2,9 @@ package delivery
 
 import "github.com/mrjvadi/products/vpn/internal/store"
 
-// Extra are the single configs shown beside a panel's subscription link, when
-// the panel gave them; other answers already hold everything.
+// Extra are the single configs shown beside a link. The panel's own
+// subscription link is never given (LAW-BOT-VPN-10), and our page and our
+// config list already hold everything, so there is nothing extra.
 func (r *Resolver) Extra(res Result, p store.Panel, links []string) []string {
-	if res.Kind != Subscription {
-		return nil
-	}
-	return r.Rules(p).Links(links)
+	return nil
 }

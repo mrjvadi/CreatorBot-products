@@ -83,14 +83,15 @@ func TestConfigsAreReadFromAFeedWithABadCertificateOnAnotherPort(t *testing.T) {
 	}
 }
 
-// A feed that cannot be read leaves the address by IP: better than nothing.
-func TestAnUnreadableFeedLeavesTheAddressByIP(t *testing.T) {
+// A feed that cannot be read leaves nothing: the panel's own link, by IP or
+// by domain, is never handed to the customer (LAW-BOT-VPN-10).
+func TestAnUnreadableFeedNeverLeavesThePanelsLink(t *testing.T) {
 	r := &delivery.Resolver{Fetch: func(context.Context, string, string, bool, string, func(string) error) ([]byte, error) {
 		return nil, errors.New("down")
 	}}
 	v := store.Service{SubURL: "http://203.0.113.9/sub/x"}
 	got := r.For(t.Context(), v, store.Panel{}, nil)
-	if got.Kind != delivery.Subscription || !got.LastResort || got.URL != v.SubURL {
+	if got.Kind != delivery.Nothing || got.URL != "" {
 		t.Fatal(got)
 	}
 	if r.Address(t.Context(), v, store.Panel{}) != "" {
@@ -115,8 +116,8 @@ func TestThePageFollowsTheSwitchAndTheBotsHostIsNoSubscription(t *testing.T) {
 		t.Fatal(got)
 	}
 	on = false
-	if got := r.For(t.Context(), v, store.Panel{}, nil); got.Kind != delivery.Subscription || got.URL != v.SubURL {
-		t.Fatal(got)
+	if got := r.For(t.Context(), v, store.Panel{}, nil); got.URL == v.SubURL {
+		t.Fatal("the panel's link was handed out with the page off", got)
 	}
 	v.SubURL = "https://shop.example.com/sub/x"
 	if got := r.For(t.Context(), v, store.Panel{Host: "127.0.0.1:1"}, nil); got.URL == v.SubURL {

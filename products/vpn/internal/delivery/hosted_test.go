@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/mrjvadi/products/vpn/internal/delivery"
 	"github.com/mrjvadi/products/vpn/internal/hostline"
@@ -54,15 +55,49 @@ func TestWithHostsAndADomainOurPageIsSent(t *testing.T) {
 	}
 }
 
-func TestWithoutHostsThePanelsLinkIsSentAsBefore(t *testing.T) {
+// Without hosts the customer still never gets the panel's own link: our
+// list of the configs is sent instead (LAW-BOT-VPN-10).
+func TestWithoutHostsOurListIsSentNotThePanelsLink(t *testing.T) {
 	v, account := hostedAccount()
 	r := &delivery.Resolver{Hosts: hosts(nil)}
 	got := r.For(t.Context(), v, store.Panel{}, account)
-	if got.Kind != delivery.Subscription || got.URL != v.SubURL {
+	if got.Kind != delivery.Configs || got.URL != "" || !slices.Equal(got.Configs, account.Links) {
 		t.Fatalf("%+v", got)
 	}
-	lines, hosted := r.Lines(t.Context(), v, store.Panel{}, account.Links)
+	lines, hosted, err := r.Lines(t.Context(), v, store.Panel{}, account.Links)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if hosted || !slices.Equal(lines, account.Links) {
 		t.Fatal(lines, hosted)
+	}
+}
+
+// A service the jobs have not marked yet tells one state everywhere: past
+// its date or out of volume it is expired/limited in the bot message and
+// page too, not only in the composed feed, so a display host limited to
+// that state comes and one limited to active does not (LAW-BOT-VPN-09).
+func TestDisplayHostsFollowTheShownStatus(t *testing.T) {
+	now := time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC)
+	past := now.Add(-time.Hour)
+	for _, tc := range []struct {
+		name string
+		v    store.Service
+		want string
+	}{
+		{"expired by date", store.Service{Status: store.SvcActive, ExpiresAt: &past}, "expired-demo"},
+		{"limited by volume", store.Service{Status: store.SvcActive, VolumeBytes: 10, UsedBytes: 10}, "limited-demo"},
+	} {
+		hs := hosts{{Protocol: "vless", Network: "ws", Security: "tls", Port: 443, Hosts: []hostline.Host{
+			{ID: 1, Display: true, Enabled: true, Remark: "active-demo", Status: []string{"active"}},
+			{ID: 2, Display: true, Enabled: true, Remark: "expired-demo", Status: []string{"expired"}},
+			{ID: 3, Display: true, Enabled: true, Remark: "limited-demo", Status: []string{"limited"}},
+		}}}
+		r := &delivery.Resolver{Hosts: hs, Now: func() time.Time { return now }}
+		lines, hosted, _ := r.Lines(t.Context(), tc.v, store.Panel{}, []string{panelLine})
+		joined := strings.Join(lines, "\n")
+		if !hosted || !strings.Contains(joined, tc.want) || strings.Contains(joined, "active-demo") {
+			t.Fatalf("%s: %v", tc.name, lines)
+		}
 	}
 }

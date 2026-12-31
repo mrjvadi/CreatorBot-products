@@ -35,11 +35,12 @@ type hostView struct {
 }
 
 type hostOptions struct {
-	Securities   []string `json:"securities"`
-	ALPNs        []string `json:"alpns"`
-	Fingerprints []string `json:"fingerprints"`
-	Statuses     []string `json:"statuses"`
-	Variables    []string `json:"variables"`
+	Securities    []string `json:"securities"`
+	ALPNs         []string `json:"alpns"`
+	Fingerprints  []string `json:"fingerprints"`
+	Statuses      []string `json:"statuses"`
+	Variables     []string `json:"variables"`
+	InfoVariables []string `json:"info_variables"`
 }
 
 // replyHosts answers with a config's hosts and what a host may hold.
@@ -54,7 +55,7 @@ func (h *Handler) replyHosts(w http.ResponseWriter, r *http.Request, configID in
 		out = append(out, hostView{x.Inbound, x.Host})
 	}
 	panelapi.Reply(w, http.StatusOK, map[string]any{"hosts": out, "options": hostOptions{hostline.Securities(),
-		hostline.ALPNs(), hostline.Fingerprints(), hostline.Statuses(), hostline.Variables()}})
+		hostline.ALPNs(), hostline.Fingerprints(), hostline.Statuses(), hostline.Variables(), hostline.InfoVariables()}})
 }
 
 // hostConfig is the config the path names; false when it has answered.
@@ -165,7 +166,7 @@ func (h *Handler) saveHost(w http.ResponseWriter, r *http.Request) {
 		badField(w, "inbound", lang.M("web.hosts.no_inbound"))
 		return
 	}
-	v := trimmed(b.Host)
+	v := trimmed(b.Host).Normalized()
 	if !validHost(w, v) || h.ownHostAddress(w, v) {
 		return
 	}
@@ -175,7 +176,7 @@ func (h *Handler) saveHost(w http.ResponseWriter, r *http.Request) {
 		h.storeErr(w, err)
 		return
 	}
-	h.audit(r, "host.save", idTarget("config", c.ID), map[string]any{"host": saved, "enabled": v.Enabled})
+	h.audit(r, "host.save", idTarget("config", c.ID), map[string]any{"host": saved, "enabled": v.Enabled, "display": v.Display})
 	h.replyHosts(w, r, c.ID)
 }
 
@@ -260,11 +261,17 @@ func (h *Handler) previewHost(w http.ResponseWriter, r *http.Request) {
 		badField(w, "inbound", lang.M("web.hosts.no_inbound"))
 		return
 	}
-	v := trimmed(b.Host)
+	v := trimmed(b.Host).Normalized()
 	if v.Remark == "" {
 		v.Remark = "—"
 	}
 	if !validHost(w, v) {
+		return
+	}
+	if v.Display {
+		line := hostline.DisplayLink(v, sampleAccount(h.Now()))
+		name, address, port := hostline.Describe(line)
+		panelapi.Reply(w, http.StatusOK, map[string]any{"line": line, "name": name, "address": address, "port": port})
 		return
 	}
 	base := hostline.Sample(hostline.Inbound{Protocol: in.Protocol, Network: in.Network, Security: in.Security,

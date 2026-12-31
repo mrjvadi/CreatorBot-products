@@ -6,6 +6,7 @@ import (
 	"math/rand/v2"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -104,38 +105,45 @@ func (k *Keeper) source(plan []store.SubEntry, all []store.Config, a store.Accou
 // (rules) applied first. While the sub's accounts are not made yet, the lines
 // of the accounts still serving are given. ok is false when the service has no
 // sub or nothing of it can be had, and the usual rule applies.
-func (k *Keeper) SubLines(ctx context.Context, v store.Service, rules func(store.Panel) linkaddr.Rules) (lines []string, ok bool) {
+func (k *Keeper) SubLines(ctx context.Context, v store.Service, rules func(store.Panel) linkaddr.Rules) (lines []string, ok bool, err error) {
 	plan, err := k.Store.SubFor(ctx, v.ID)
 	if err != nil {
-		return nil, false
+		return nil, false, err
 	}
 	accounts, panels, err := k.cached(ctx, v)
 	if err != nil {
 		k.Log.Warn("subs: lines", "service", v.ID, "err", err)
-		return nil, false
+		return nil, false, err
 	}
 	if len(plan.Lines) > 0 {
-		lines = k.composed(ctx, v, plan, accounts, panels, rules)
-	} else if own, have := accounts[v.PanelID]; !have || own.Applied.On {
-		return nil, false // the usual rule serves the service's own account
+		lines, err = k.composed(ctx, v, plan, accounts, panels, rules)
+		if err != nil {
+			return nil, false, err
+		}
+	} else if own, have := accounts[v.PanelID]; (!have || own.Applied.On) && len(plan.Info) == 0 {
+		return nil, false, nil // the usual rule serves the service's own account
 	}
 	if len(lines) == 0 {
-		lines = serving(accounts, panels, rules)
+		lines, err = k.servingOurs(ctx, v, plan, accounts, panels, rules)
+		if err != nil {
+			return nil, false, err
+		}
 	}
-	return lines, len(lines) > 0
+	return lines, len(lines) > 0, nil
 }
 
 // composed are the sub's lines that its made accounts can give, with its
 // display lines among them. With no line of a panel there is nothing composed.
 func (k *Keeper) composed(ctx context.Context, v store.Service, plan store.Plan, accounts map[int]store.Account,
 	panels map[int]store.Panel, rules func(store.Panel) linkaddr.Rules,
-) []string {
+) ([]string, error) {
 	all, err := k.Store.Configs(ctx)
 	if err != nil {
-		return nil
+		return nil, err
 	}
-	account := hostline.Account{Username: v.Username, Status: v.Status, Used: v.UsedBytes, Total: v.VolumeBytes,
-		Expires: v.ExpiresAt, Now: k.Now()}
+	now := k.Now()
+	account := hostline.Account{Username: v.Username, Status: v.ShownStatus(now), Used: v.UsedBytes, Total: v.VolumeBytes,
+		Expires: v.ExpiresAt, Now: now} // every display name tells one state
 	sources := map[int]onPanel{}
 	perLine := make([][]string, len(plan.Lines))
 	for i, e := range plan.Lines {
@@ -159,9 +167,87 @@ func (k *Keeper) composed(ctx context.Context, v store.Service, plan store.Plan,
 			perLine[i] = s.src.Hosted(at, *e.Host, account, rand.IntN)
 		}
 	}
+	real := false
+	for i, e := range plan.Lines {
+		if len(perLine[i]) > 0 && (e.Host == nil || !e.Host.Display) {
+			real = true
+		}
+	}
+	if !real {
+		return nil, nil // a display host never stands alone (LAW-BOT-VPN-09)
+	}
 	told := account
-	told.Status = shownStatus(v, account)
-	return woven(perLine, plan.Info, told)
+	out := woven(perLine, plan.Info, told)
+	return k.withDisplayHosts(ctx, plan, all, account, out, false)
+}
+
+// withDisplayHosts appends the display hosts of the plan's configs: they
+// stand in the feed by themselves, the owner need not also pick them as sub
+// items (LAW-BOT-VPN-09). A display host of a deleted inbound never comes.
+func (k *Keeper) withDisplayHosts(ctx context.Context, plan store.Plan, all []store.Config,
+	account hostline.Account, out []string, includePicked bool,
+) ([]string, error) {
+	picked := map[int64]bool{}
+	configs := map[int]bool{}
+	for _, e := range plan.Lines {
+		configs[e.Config.ID] = true
+		if e.Host != nil {
+			picked[e.Host.ID] = true
+		}
+	}
+	live := map[int]map[string]bool{}
+	for _, c := range all {
+		live[c.ID] = map[string]bool{}
+		for _, l := range c.Listeners() {
+			live[c.ID][l.Key] = true
+		}
+	}
+	for _, id := range slices.Sorted(maps.Keys(configs)) {
+		hosts, err := k.Store.ConfigHosts(ctx, id)
+		if err != nil {
+			return nil, err
+		}
+		for _, h := range hosts {
+			if h.Display && h.Enabled && live[id][h.Inbound] && (includePicked || !picked[h.ID]) &&
+				(len(h.Status) == 0 || slices.Contains(h.Status, account.Status)) {
+				out = appendNew(out, []string{hostline.DisplayLink(h.Host, account)})
+			}
+		}
+	}
+	return out, nil
+}
+
+// servingOurs is the fallback while the sub's accounts are not made yet: the
+// serving accounts' lines, but as our list — filtered, with the sub's
+// display lines and display hosts among them, never the panel's raw list
+// (LAW-BOT-VPN-10). With no real line there is nothing.
+func (k *Keeper) servingOurs(ctx context.Context, v store.Service, plan store.Plan,
+	accounts map[int]store.Account, panels map[int]store.Panel, rules func(store.Panel) linkaddr.Rules,
+) ([]string, error) {
+	var real []string
+	for _, l := range serving(accounts, panels, rules) {
+		scheme, _, found := strings.Cut(l, "://")
+		if !found || hostline.IsInfo(l) {
+			continue
+		}
+		switch strings.ToLower(scheme) {
+		case "vless", "vmess", "trojan", "ss", "ssr", "hysteria", "hysteria2", "hy2", "tuic", "wireguard", "wg", "socks", "socks5":
+			real = append(real, l)
+		}
+	}
+	if len(real) == 0 {
+		return nil, nil
+	}
+	now := k.Now()
+	account := hostline.Account{Username: v.Username, Status: v.ShownStatus(now), Used: v.UsedBytes, Total: v.VolumeBytes,
+		Expires: v.ExpiresAt, Now: now}
+	out := woven([][]string{real}, plan.Info, account)
+	all, err := k.Store.Configs(ctx)
+	if err != nil {
+		return nil, err
+	}
+	// Picked display hosts are not in this list yet, so they come too.
+	return k.withDisplayHosts(ctx, plan, all, account, out, true)
 }
 
 // serving are the panels' own lines of the accounts that are switched on.

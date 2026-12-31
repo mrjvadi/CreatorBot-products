@@ -214,13 +214,13 @@ func TestTwoRenewalsAtOnceAndASubEditKeepOneAccountPerPanel(t *testing.T) {
 func TestAPanelThatIsDownDoesNotBreakTheLink(t *testing.T) {
 	r, v := twoPanels(t)
 	ctx := context.Background()
-	first, ok := r.d.SubFeed(ctx, r.service(v.ID))
+	first, ok, _ := r.d.SubFeed(ctx, r.service(v.ID))
 	if !ok || len(first) != 2 {
 		t.Fatalf("feed %v", first)
 	}
 	calls := r.panels[r.pids[1]].Calls("GetUser")
 	r.panels[r.pids[1]].Fail(panel.ErrUnavailable)
-	again, ok := r.d.SubFeed(ctx, r.service(v.ID))
+	again, ok, _ := r.d.SubFeed(ctx, r.service(v.ID))
 	if !ok || len(again) != 2 || r.panels[r.pids[1]].Calls("GetUser") != calls {
 		t.Fatalf("stored lines not served: %v", again)
 	}

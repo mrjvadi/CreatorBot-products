@@ -18,8 +18,10 @@ func cut(s string, n int) string {
 	return s
 }
 
-// SyncConfigs records what a panel lists now. A new one arrives switched off;
-// one that vanished is marked, not deleted.
+// SyncConfigs records what a panel lists now. A new one arrives switched
+// off; one that vanished is quarantined at the first complete sync that
+// misses it and deleted at the second consecutive one (LAW-BOT-VPN-10). An
+// empty or incomplete inventory marks and deletes nothing.
 func (s *Store) SyncConfigs(ctx context.Context, panelID int, inv panel.Inventory, now time.Time) error {
 	return s.inTx(ctx, "sync configs", func(tx pgx.Tx) error {
 		var kind string
@@ -32,8 +34,10 @@ func (s *Store) SyncConfigs(ctx context.Context, panelID int, inv panel.Inventor
 			}
 		}
 		refs := []string{}
+		complete := len(inv.Configs) > 0
 		for _, c := range inv.Configs {
 			if c.Ref == "" || len(c.Ref) > 256 {
+				complete = false // an inventory we cannot read whole proves nothing
 				continue
 			}
 			refs = append(refs, c.Ref)
@@ -41,11 +45,23 @@ func (s *Store) SyncConfigs(ctx context.Context, panelID int, inv panel.Inventor
 				return err
 			}
 		}
-		// An empty list is more likely a bad answer than a panel with nothing:
-		// it must not switch the whole shop off.
-		if _, err := tx.Exec(ctx, `update configs set missing_since = coalesce(missing_since, $3)
-			where panel_id = $1 and not (remote_ref = any($2)) and cardinality($2::text[]) > 0`, panelID, refs, now); err != nil {
-			return err
+		if complete {
+			// Gone from the panel at two complete syncs in a row: deleted, with
+			// its hosts, sub items and service links cascading. A customer
+			// account is never deleted with it.
+			// missing_since was set by an earlier sync: this sync marks new
+			// absences only below, after the delete.
+			if _, err := tx.Exec(ctx, `delete from configs
+				where panel_id = $1 and not (remote_ref = any($2))
+				and missing_since is not null`, panelID, refs); err != nil {
+				return err
+			}
+			// First absence: quarantine. Out of sale and out of subs, shown as
+			// gone from the panel until the next complete sync deletes it.
+			if _, err := tx.Exec(ctx, `update configs set missing_since = coalesce(missing_since, $3)
+				where panel_id = $1 and not (remote_ref = any($2))`, panelID, refs, now); err != nil {
+				return err
+			}
 		}
 		if _, err := tx.Exec(ctx, `update panels set multi_inbound = $2, configs_synced_at = $3 where id = $1`, panelID, inv.Multi, now); err != nil {
 			return err

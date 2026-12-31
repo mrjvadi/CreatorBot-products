@@ -90,3 +90,23 @@ func TestConfigsAreAssignedInBulk(t *testing.T) {
 	r.refused(owner, "POST", "/api/configs/update", map[string]any{"ids": []int{1}, "set_locations": []int{42}}, 400, "invalid")
 	r.refused(owner, "DELETE", "/api/categories/1", nil, 409, "conflict")
 }
+
+// LAW-BOT-VPN-09: one save makes a display host; a tampered address or port
+// is forced back to 127.0.0.1:1 and its kind cannot be edited away.
+func TestADisplayHostIsForcedLocalAndKeepsItsKind(t *testing.T) {
+	r := setup(t)
+	r.ok(owner, "POST", "/api/panels", marzban("de-1"))
+	demo := map[string]any{"remark": "نمایشی | {DATA_LEFT}", "display": true, "enabled": true,
+		"address": []string{"evil.example.com"}, "port": 8443, "security": "tls"}
+	preview := r.ok(owner, "POST", "/api/configs/1/preview", map[string]any{"inbound": "", "host": demo})
+	if preview["address"] != "127.0.0.1" || preview["port"] != float64(1) {
+		t.Fatal(preview)
+	}
+	list := r.ok(owner, "POST", "/api/configs/1/hosts", map[string]any{"inbound": "", "host": demo})["hosts"].([]any)
+	saved := list[0].(map[string]any)
+	if saved["display"] != true || saved["address"].([]any)[0] != "127.0.0.1" || saved["port"] != float64(1) || saved["security"] != "" {
+		t.Fatal(saved)
+	}
+	real := map[string]any{"remark": "now real", "display": false, "enabled": true, "address": []string{"cdn.example.net"}}
+	r.refused(owner, "PUT", "/api/configs/1/hosts/1", map[string]any{"inbound": "", "host": real}, 400, "invalid")
+}

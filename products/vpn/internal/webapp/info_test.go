@@ -11,7 +11,7 @@ import (
 	"github.com/mrjvadi/products/vpn/internal/store"
 )
 
-func TestTheMiniAppLeavesDisplayLinesOut(t *testing.T) {
+func TestTheMiniAppShowsDisplayLinesInTheConfigs(t *testing.T) {
 	r := newRig(t)
 	ctx := context.Background()
 	open := func(_ context.Context, p store.Panel) (panel.Panel, error) { return r.panels[p.ID], nil }
@@ -36,7 +36,7 @@ func TestTheMiniAppLeavesDisplayLinesOut(t *testing.T) {
 	svc := id(t, r.as(alice, "GET", "services", nil).body["services"].([]any)[0])
 	got := r.as(alice, "GET", fmt.Sprintf("services/%d/connect", svc), nil)
 	r.expect(got, 200, "")
-	if !strings.Contains(got.raw, "de.example.com") || strings.Contains(got.raw, "127.0.0.1") || strings.Contains(got.raw, "shown") {
+	if !strings.Contains(got.raw, "de.example.com") || !strings.Contains(got.raw, "127.0.0.1") || !strings.Contains(got.raw, "shown") {
 		t.Fatalf("connect: %s", got.raw)
 	}
 }

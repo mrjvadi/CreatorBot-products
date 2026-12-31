@@ -26,7 +26,7 @@ type serviceView struct {
 func (a *app) serviceView(v store.Service) serviceView {
 	now := a.Now()
 	out := serviceView{ID: v.ID, Title: v.ProductTitle, Location: v.LocationLabel,
-		Status: texts.EffectiveStatus(v.Status, v.ExpiresAt, now), Used: v.UsedBytes, Total: v.VolumeBytes, Trial: v.Trial}
+		Status: texts.EffectiveStatus(v, now), Used: v.UsedBytes, Total: v.VolumeBytes, Trial: v.Trial}
 	if v.VolumeBytes > 0 {
 		p := min(v.UsedBytes*100/v.VolumeBytes, 100)
 		out.Percent = &p
@@ -51,7 +51,7 @@ func (a *app) serviceViews(list []store.Service) []serviceView {
 func (a *app) inUse(list []store.Service, most int) []serviceView {
 	live := []store.Service{}
 	for _, v := range list {
-		switch texts.EffectiveStatus(v.Status, v.ExpiresAt, a.Now()) {
+		switch texts.EffectiveStatus(v, a.Now()) {
 		case store.SvcActive, store.SvcOnHold, store.SvcLimited:
 			live = append(live, v)
 		}

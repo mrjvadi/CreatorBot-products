@@ -59,9 +59,10 @@ export type Host = {
   sni_as_host: boolean
   enabled: boolean
   status: string[]
+  display: boolean
 }
 export type StoredHost = Host & { inbound: string }
-export type HostOptions = { securities: string[]; alpns: string[]; fingerprints: string[]; statuses: string[]; variables: string[] }
+export type HostOptions = { securities: string[]; alpns: string[]; fingerprints: string[]; statuses: string[]; variables: string[]; info_variables: string[] }
 export type Hosts = { hosts: StoredHost[]; options: HostOptions }
 export type Preview = { line: string; name: string; address: string; port: number }
 

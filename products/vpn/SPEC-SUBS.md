@@ -22,7 +22,11 @@ no extra panel call.
 - A 3x-ui that keeps a client in one inbound can give at most one config.
 - A sub that is in use (a product, or a live service) cannot be deleted.
 - Off, or with no usable item (all hosts off or deleted, configs vanished):
-  treated as not set, so the customer is never given an empty list.
+  treated as not set, so the customer is never given an empty list. What the
+  customer gets is still built by us, never the panel's own link or body
+  (LAW-BOT-VPN-10). A config gone from its panel is quarantined at the first
+  complete sync that misses it and deleted at the second consecutive one; an
+  empty or incomplete inventory marks and deletes nothing.
 - A deleted host or config leaves the sub by itself. A host switched off is
   skipped. A config switched off *for sale* still serves in a sub.
 
@@ -55,8 +59,9 @@ usage, a notice. They connect to nothing.
   usage and expiry already, and nothing counts them as configs.
 - **Clash:** they are only in the manual select group, after the real proxies;
   never in the automatic (url-test) group.
-- They only accompany panel lines. A sub with none is empty and treated as not
-  set; the fallback that keeps a customer connected carries none.
+- They only accompany real lines. A sub with none is empty and treated as not
+  set; the fallback that keeps a customer connected is our built list and
+  carries them beside its real lines.
 - **Expired, used-up and switched-off services** are still served the sub's
   stored lines, as before; the display lines are served with them and show that
   state (`{STATUS_EMOJI}` follows the date and volume even before the job has
@@ -118,11 +123,13 @@ applied, else refund. Money is applied in the one existing transaction.
 
 ## Delivery
 The page, the feed, the bot's message without a domain and the admin's card
-all use the same composed list. The feed reads the lines stored by the job (no
-panel call per open); only an account with no stored lines is asked, in
-parallel, with a 3 s limit. A panel that is down keeps serving its last lines.
-A new or changed account appears after the job (at most 5 minutes) or at once
-after an action on that service.
+all use the same composed list. The panel's own subscription link is internal
+only and is never given to a customer, and its body or ready Clash profile is
+never passed through: every output is built by us (LAW-BOT-VPN-10). The feed
+reads the lines stored by the job (no panel call per open); only an account
+with no stored lines is asked, in parallel, with a 3 s limit. A panel that is
+down keeps serving its last lines. A new or changed account appears after the
+job (at most 5 minutes) or at once after an action on that service.
 
 ## Switched off (`feature.subs`)
 - A new sale, and a service that has only its own account, behave exactly as

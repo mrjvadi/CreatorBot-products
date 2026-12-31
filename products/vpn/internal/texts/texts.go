@@ -94,23 +94,15 @@ func DaysLeft(ctx context.Context, exp *time.Time, now time.Time) string {
 	return Days(ctx, d)
 }
 
-// EffectiveStatus is a service's state at now: one whose end has passed is
-// expired whatever the last sync said.
-func EffectiveStatus(status string, exp *time.Time, now time.Time) string {
-	switch {
-	case status == store.SvcRemoved, status == store.SvcDisabled:
-		return status
-	case status == store.SvcExpired || (exp != nil && !exp.After(now)):
-		return store.SvcExpired
-	case status == store.SvcLimited, status == store.SvcOnHold:
-		return status
-	}
-	return store.SvcActive
+// EffectiveStatus is a service's state at now: the one truth every surface
+// tells, display lines included (Service.ShownStatus).
+func EffectiveStatus(v store.Service, now time.Time) string {
+	return v.ShownStatus(now)
 }
 
 // StatusLabel is a service's state as the customer reads it.
-func StatusLabel(ctx context.Context, status string, exp *time.Time, now time.Time) string {
-	switch EffectiveStatus(status, exp, now) {
+func StatusLabel(ctx context.Context, v store.Service, now time.Time) string {
+	switch EffectiveStatus(v, now) {
 	case store.SvcRemoved:
 		return fa.Stopped(lang.T(ctx, "status.removed"))
 	case store.SvcDisabled:

@@ -57,10 +57,10 @@ type Options struct {
 	Configs func(ctx context.Context, v store.Service, p store.Panel) []string
 	// Lines applies the panel's replacement address and our hosts to a
 	// service's configs; hosted false: the body is served as it came.
-	Lines func(ctx context.Context, v store.Service, p store.Panel, links []string) (lines []string, hosted bool)
+	Lines func(ctx context.Context, v store.Service, p store.Panel, links []string) (lines []string, hosted bool, err error)
 	// Sub is the list of a service with a sub, which replaces the panel's
 	// subscription; nil, or false: the usual feed.
-	Sub func(ctx context.Context, v store.Service) (lines []string, ok bool)
+	Sub func(ctx context.Context, v store.Service) (lines []string, ok bool, err error)
 	// ShowConfigs says the page lists the configs themselves; nil: it does not.
 	ShowConfigs func(context.Context) bool
 	// Language is the bot's language, which the page follows; nil: Persian.
@@ -347,10 +347,9 @@ func (h *Handler) serveFeed(w http.ResponseWriter, r *http.Request, svc store.Se
 	}
 	h.feedHeaders(w.Header(), r, svc, cfg, title)
 	if wantsClash(r) {
-		out := body
-		if !IsClashYAML(body) {
-			out = []byte(ClashProfile(ParseLinks(body)).YAML)
-		}
+		// Always built from our final lines, never the panel's own profile
+		// passed through (LAW-BOT-VPN-10).
+		out := []byte(ClashProfile(ParseLinks(body)).YAML)
 		w.Header().Set("Content-Type", "text/yaml; charset=utf-8")
 		attachment(w.Header(), title+".yaml")
 		_, _ = w.Write(out)
@@ -362,24 +361,32 @@ func (h *Handler) serveFeed(w http.ResponseWriter, r *http.Request, svc store.Se
 }
 
 // customerBody is the subscription as the customer gets it, in the feed and on
-// the page. The panel was asked at its own address; the customer is shown the
-// replacement. Without the panel row the body goes out as it came.
+// the page: always built by us (LAW-BOT-VPN-10). The panel's body is only
+// read for its lines; it is never passed through as it came.
 func (h *Handler) customerBody(ctx context.Context, svc store.Service) ([]byte, error) {
 	body, composed, err := h.body(ctx, svc)
 	if err != nil || composed {
 		return body, err
 	}
-	if p, err := h.Store.Panel(ctx, svc.PanelID); err == nil {
-		body = h.shown(ctx, svc, p, body)
+	p, err := h.Store.Panel(ctx, svc.PanelID)
+	if err != nil {
+		// Fail closed: without the panel record we cannot build our list,
+		// and the panel's raw body is never the answer.
+		h.Log.Warn("sub feed: panel record unreadable", "service", svc.ID)
+		return nil, errors.New("panel record")
 	}
-	return body, nil
+	return h.shown(ctx, svc, p, body)
 }
 
 // body is what the feed is made from: the composed list of a sub, else the
-// panel's subscription.
+// lines read from the panel's subscription.
 func (h *Handler) body(ctx context.Context, svc store.Service) (body []byte, composed bool, err error) {
 	if h.Sub != nil {
-		if lines, ok := h.Sub(ctx, svc); ok {
+		lines, ok, err := h.Sub(ctx, svc)
+		if err != nil {
+			return nil, false, err // fail closed, never the panel raw
+		}
+		if ok {
 			return []byte(base64.StdEncoding.EncodeToString([]byte(strings.Join(lines, "\n")))), true, nil
 		}
 	}
@@ -387,14 +394,44 @@ func (h *Handler) body(ctx context.Context, svc store.Service) (body []byte, com
 	return body, false, err
 }
 
-// shown is the panel's body as the customer gets it.
-func (h *Handler) shown(ctx context.Context, svc store.Service, p store.Panel, body []byte) []byte {
+// shown builds our list from the panel's lines: our hosts and display lines
+// when a host is on, else the filtered lines with the replacement address.
+// A body with no line of ours in it (a ready Clash profile, a comment page)
+// is a temporary error, never passed through (LAW-BOT-VPN-10).
+func (h *Handler) shown(ctx context.Context, svc store.Service, p store.Panel, body []byte) ([]byte, error) {
+	links := shareOnly(ParseLinks(body))
+	if len(links) == 0 {
+		return nil, errors.New("no lines of ours")
+	}
 	if h.Lines != nil {
-		if lines, hosted := h.Lines(ctx, svc, p, ParseLinks(body)); hosted {
-			return []byte(base64.StdEncoding.EncodeToString([]byte(strings.Join(lines, "\n"))))
+		lines, hosted, err := h.Lines(ctx, svc, p, links)
+		if err != nil {
+			return nil, err
+		}
+		if hosted {
+			return []byte(base64.StdEncoding.EncodeToString([]byte(strings.Join(lines, "\n")))), nil
+		}
+		links = lines
+	} else {
+		links = p.LinkRules().Unless(h.BaseURL).Links(links)
+	}
+	return []byte(base64.StdEncoding.EncodeToString([]byte(strings.Join(links, "\n")))), nil
+}
+
+// shareOnly keeps the config lines of a body: no web addresses, no comments.
+func shareOnly(links []string) []string {
+	var out []string
+	for _, l := range links {
+		scheme, _, found := strings.Cut(l, "://")
+		if !found {
+			continue
+		}
+		switch strings.ToLower(scheme) {
+		case "vless", "vmess", "trojan", "ss", "ssr", "hysteria", "hysteria2", "hy2", "tuic", "wireguard", "wg", "socks", "socks5":
+			out = append(out, l)
 		}
 	}
-	return p.LinkRules().Unless(h.BaseURL).Body(body)
+	return out
 }
 
 func (h *Handler) feedHeaders(hd http.Header, r *http.Request, svc store.Service, cfg store.SubPage, title string) {
@@ -545,7 +582,8 @@ func (h *Handler) built(ctx context.Context, svc store.Service) ([]byte, error) 
 	if len(links) == 0 {
 		return nil, errors.New("no subscription")
 	}
-	body := []byte(base64.StdEncoding.EncodeToString([]byte(strings.Join(links, "\n"))))
+	// The lines only: customerBody builds our list from them, once.
+	body := []byte(strings.Join(links, "\n"))
 	h.remember(key, cached{body: body, at: now})
 	return body, nil
 }

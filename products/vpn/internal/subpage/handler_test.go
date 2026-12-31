@@ -173,14 +173,17 @@ func TestPageForBrowser(t *testing.T) {
 	}
 }
 
-func TestFeedHeadersAndRaw(t *testing.T) {
+// The feed is our built list (base64 of our lines), never the panel body
+// passed through (LAW-BOT-VPN-10).
+func TestFeedHeadersAndOurList(t *testing.T) {
 	var fetched []string
 	h, _ := rig(t, func(_ context.Context, u, ua string, _ bool, _ string, _ func(string) error) ([]byte, error) {
 		fetched = append(fetched, u+"|"+ua)
 		return []byte("vless://u@h.example.com:443#raw"), nil
 	})
 	w := get(h, "/s/"+tokOK, "v2rayNG/1.9.0")
-	if w.Code != 200 || w.Body.String() != "vless://u@h.example.com:443#raw" {
+	decoded, err := base64.StdEncoding.DecodeString(w.Body.String())
+	if w.Code != 200 || err != nil || string(decoded) != "vless://u@h.example.com:443#raw" {
 		t.Fatalf("%d %q", w.Code, w.Body.String())
 	}
 	exp := now.Add(10*24*time.Hour + time.Hour).Unix()
@@ -257,7 +260,8 @@ func TestStockConfigIsTheFeed(t *testing.T) {
 	})
 	fs.svc.SubURL = "vless://u@h.example.com:443#stock"
 	w := get(h, "/s/"+tokOK+"/feed", "v2rayNG")
-	if w.Body.String() != fs.svc.SubURL {
+	decoded, err := base64.StdEncoding.DecodeString(w.Body.String())
+	if err != nil || string(decoded) != fs.svc.SubURL {
 		t.Errorf("%q", w.Body.String())
 	}
 }

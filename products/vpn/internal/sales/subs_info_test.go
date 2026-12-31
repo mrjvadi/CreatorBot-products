@@ -48,12 +48,12 @@ func (r *subRig) outputs(id int64) map[string]string {
 	return map[string]string{"feed": feed, "base64": raw, "clash": clash, "page": page, "chat": strings.Join(chat.Configs, "\n")}
 }
 
-// shownTo checks who is told what: the app's body carries the display lines,
-// the page and the messages never do.
+// shownTo checks who is told what: every output carries the display lines
+// alike, page and messages included (LAW-BOT-VPN-09).
 func (r *subRig) shownTo(id int64, want bool, when string) {
 	r.t.Helper()
 	for where, body := range r.outputs(id) {
-		expect := want && where != "page" && where != "chat"
+		expect := want
 		if got := strings.Contains(body, "127.0.0.1"); got != expect {
 			r.t.Errorf("%s, %s: display lines present = %v\n%s", when, where, got, body[:min(len(body), 400)])
 		}
@@ -63,7 +63,7 @@ func (r *subRig) shownTo(id int64, want bool, when string) {
 // names are the names an app lists for the feed of a service.
 func (r *subRig) names(id int64) []string {
 	r.t.Helper()
-	lines, _ := r.d.SubFeed(context.Background(), r.service(id))
+	lines, _, _ := r.d.SubFeed(context.Background(), r.service(id))
 	var out []string
 	for _, l := range lines {
 		u, err := url.Parse(l)
@@ -142,7 +142,7 @@ func TestDisplayLinesOfAFinishedService(t *testing.T) {
 			if _, err := r.st.Pool().Exec(context.Background(), `update services set `+set+` where id = $1`, v.ID); err != nil {
 				t.Fatal(err)
 			}
-			lines, _ := r.d.SubFeed(context.Background(), r.service(v.ID))
+			lines, _, _ := r.d.SubFeed(context.Background(), r.service(v.ID))
 			if slices.ContainsFunc(lines, hostline.IsInfo) {
 				t.Fatalf("%s: %q", set, lines)
 			}
@@ -192,7 +192,7 @@ func TestASubOfOnlyDisplayLinesIsAnEmptyOne(t *testing.T) {
 	r.sub(0, []int{r.prod.ID}, shown("x"))
 	v := r.sold("a")
 	r.sync()
-	lines, _ := r.d.SubFeed(ctx, r.service(v.ID))
+	lines, _, _ := r.d.SubFeed(ctx, r.service(v.ID))
 	if list, _ := r.st.Accounts(ctx, v.ID); len(list) != 0 || len(lines) != 0 || r.accounts() != 1 {
 		t.Fatalf("%d rows, %d accounts, lines %q", len(list), r.accounts(), lines)
 	}
@@ -208,7 +208,7 @@ func TestDisplayLinesNeverStandInForPanelLines(t *testing.T) {
 	if _, err := r.st.Pool().Exec(ctx, `update configs set missing_since = now() where panel_id = $1`, r.pids[1]); err != nil {
 		t.Fatal(err)
 	}
-	lines, _ := r.d.SubFeed(ctx, r.service(v.ID))
+	lines, _, _ := r.d.SubFeed(ctx, r.service(v.ID))
 	r.later()
 	if slices.ContainsFunc(lines, hostline.IsInfo) || r.status(1) != panel.StatusActive {
 		t.Fatalf("lines %q, account %s", lines, r.status(1))

@@ -166,20 +166,14 @@ func TestNoticesAreWrittenInTheReadersLanguage(t *testing.T) {
 	}
 }
 
-// The last resort, an address by IP, is said as such; beside a link by domain
-// the single configs are headed as extra ones.
-func TestTheWordsOfTheLastResortAndOfTheExtraLinks(t *testing.T) {
+// No last-resort panel link any more: with no config to give, the delivery
+// says so and never carries the panel's address (LAW-BOT-VPN-10).
+func TestNoPanelLinkIsEverTheLastResort(t *testing.T) {
 	r := newRig(t)
 	r.panels[r.pid].SubBase = ipSub
 	r.panels[r.pid].Links = nil
 	atBuy, _, v := bought(t, r)
-	if !strings.Contains(atBuy, "الان فقط این لینک در دسترس است") || !strings.Contains(atBuy, v.SubURL) {
-		t.Fatal(atBuy)
-	}
-	with := newRig(t)
-	with.panels[with.pid].Links = []string{vlessA}
-	atBuy, _, _ = bought(t, with)
-	if !strings.Contains(atBuy, "لینک‌های تکی، اگر برنامه لینک اشتراک را نمی‌پذیرد") {
+	if strings.Contains(atBuy, v.SubURL) || strings.Contains(atBuy, "203.0.113.9") {
 		t.Fatal(atBuy)
 	}
 }

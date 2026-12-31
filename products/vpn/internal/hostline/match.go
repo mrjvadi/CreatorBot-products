@@ -19,8 +19,11 @@ func Rewrite(links []string, inbounds []Inbound, account Account, pick Rand) []s
 	keys := make([]string, len(links))
 	for i, raw := range links {
 		l, ok := parse(raw)
-		if !ok {
+		if !ok || IsInfo(raw) {
 			continue
+		}
+		if _, opaque := l.(opaque); opaque {
+			continue // kept exactly as given; a display host stands beside it below
 		}
 		at := bind(l, inbounds)
 		if at < 0 {
@@ -41,7 +44,36 @@ func Rewrite(links []string, inbounds []Inbound, account Account, pick Rand) []s
 			g.base = l
 		}
 	}
-	return emit(links, keys, groups, account, pick)
+	out := emit(links, keys, groups, account, pick)
+	// A display host whose inbound gave no tied line still stands beside the
+	// real lines; alone it is never served (LAW-BOT-VPN-09).
+	real := false
+	for _, l := range out {
+		scheme, _, found := strings.Cut(l, "://")
+		if found && !IsInfo(l) && slices.Contains([]string{"vless", "vmess", "trojan", "ss", "ssr",
+			"hysteria", "hysteria2", "hy2", "tuic", "wireguard", "wg", "socks", "socks5"}, strings.ToLower(scheme)) {
+			real = true // any share link, even one hosts cannot rewrite
+		}
+	}
+	if real {
+		seen := map[int64]bool{}
+		for _, g := range groups {
+			for _, h := range g.hosts {
+				if h.Display {
+					seen[h.ID] = true
+				}
+			}
+		}
+		for _, in := range inbounds {
+			for _, h := range visible(in.Hosts, account.Status) {
+				if h.Display && !seen[h.ID] {
+					seen[h.ID] = true
+					out = append(out, DisplayLink(h, account))
+				}
+			}
+		}
+	}
+	return out
 }
 
 type group struct {
@@ -52,6 +84,7 @@ type group struct {
 
 func emit(links, keys []string, groups map[string]*group, account Account, pick Rand) []string {
 	out := []string{}
+	shown := map[int64]bool{} // each display host once, however many groups its inbound makes
 	for i, raw := range links {
 		g := groups[keys[i]]
 		switch {
@@ -59,9 +92,27 @@ func emit(links, keys []string, groups map[string]*group, account Account, pick 
 			out = append(out, raw)
 		case !g.done:
 			g.done = true
+			// Display hosts stand beside the real lines; they never replace
+			// them, so with only display hosts the panel line stays.
+			real := false
 			for _, h := range g.hosts {
-				out = append(out, g.base.with(h, account, pick))
+				real = real || !h.Display
 			}
+			if !real {
+				out = append(out, raw)
+			}
+			for _, h := range g.hosts {
+				if h.Display {
+					if !shown[h.ID] {
+						shown[h.ID] = true
+						out = append(out, DisplayLink(h, account))
+					}
+				} else {
+					out = append(out, g.base.with(h, account, pick))
+				}
+			}
+		case !slices.ContainsFunc(g.hosts, func(h Host) bool { return !h.Display }):
+			out = append(out, raw)
 		}
 	}
 	return out
@@ -74,6 +125,9 @@ func Line(base string, h Host, account Account, pick Rand) string {
 	if !ok {
 		return ""
 	}
+	if _, opaque := l.(opaque); opaque {
+		return "" // a host cannot make a line of this kind
+	}
 	return l.with(h, account, pick)
 }
 
@@ -83,6 +137,12 @@ func family(protocol string) string {
 		return "hysteria2"
 	case "ss", "shadowsocks":
 		return "shadowsocks"
+	case "wg", "wireguard":
+		return "wireguard"
+	case "socks", "socks5":
+		return "socks"
+	case "ssr", "shadowsocksr":
+		return "ssr"
 	default:
 		return p
 	}
@@ -101,9 +161,10 @@ func network(name string) string {
 	}
 }
 
-// transportOf is a line's transport; shadowsocks and hysteria do not say one.
+// transportOf is a line's transport; shadowsocks, hysteria and the kinds
+// hosts cannot rewrite do not say one.
 func transportOf(l link) string {
-	if f := family(l.scheme()); f == "shadowsocks" || f == "hysteria2" {
+	if f := family(l.scheme()); f == "shadowsocks" || f == "hysteria2" || f == "wireguard" || f == "socks" || f == "ssr" {
 		return ""
 	}
 	return network(l.transport())

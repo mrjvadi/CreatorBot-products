@@ -1,12 +1,13 @@
 // Package delivery is the one place that decides what a customer is given to
-// connect with. The rule: a domain gets a subscription link, no domain gets
-// the configs themselves.
+// connect with. The rule (LAW-BOT-VPN-10): what the customer gets is always
+// built by this bot, never the panel's own subscription link.
 //
 //  1. The instance's own public address with the page switched on: the
 //     service's page link (apps read the feed from the same URL).
-//  2. Otherwise the panel's subscription link, when its host is a domain name.
-//  3. Otherwise every config. Only when none can be had is an address-by-IP
-//     subscription link better than nothing.
+//  2. Otherwise the configs themselves, as our list.
+//
+// The panel's subscription link is internal only: it is how we read the
+// account's lines, and it is never handed to a customer.
 //
 // Stored links are judged when they are shown; nothing is rewritten in the
 // database.
@@ -25,7 +26,7 @@ type Kind int
 const (
 	Nothing      Kind = iota // there is nothing to connect with yet
 	Page                     // the instance's own page link
-	Subscription             // the panel's subscription link
+	Subscription             // the panel's subscription link: never given any more (LAW-BOT-VPN-10)
 	Configs                  // the configs themselves
 )
 
@@ -47,25 +48,19 @@ type Source struct {
 	Links   []string // the account's configs, as far as they are known
 }
 
-// Decide applies the rule. rules are the panel's replacement address; a
-// replacement domain counts only where it was applied.
+// Decide applies the rule. rules are the panel's replacement address. The
+// panel's own subscription link (in.SubURL, unless it is a stock config) is
+// never the answer (LAW-BOT-VPN-10).
 func Decide(rules linkaddr.Rules, in Source) Result {
 	if linkaddr.DomainURL(in.PageURL) {
 		return Result{Kind: Page, URL: in.PageURL}
 	}
-	sub := rules.Link(in.SubURL)
-	if linkaddr.DomainURL(sub) {
-		return Result{Kind: Subscription, URL: sub}
-	}
 	configs := rules.Links(in.Links)
-	if len(configs) == 0 && stock(sub) {
-		configs = []string{sub}
+	if len(configs) == 0 && stock(in.SubURL) {
+		configs = []string{in.SubURL}
 	}
-	switch {
-	case len(configs) > 0:
+	if len(configs) > 0 {
 		return Result{Kind: Configs, Configs: configs}
-	case linkaddr.IsWeb(sub) && !linkaddr.LocalURL(sub):
-		return Result{Kind: Subscription, URL: sub, LastResort: true}
 	}
 	return Result{}
 }

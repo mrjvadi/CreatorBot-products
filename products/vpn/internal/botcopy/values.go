@@ -24,7 +24,7 @@ func ServiceValues(ctx context.Context, s store.Service, now time.Time) bottext.
 	}
 	return bottext.Values{
 		"service":   s.ProductTitle,
-		"status":    texts.StatusLabel(ctx, s.Status, s.ExpiresAt, now),
+		"status":    texts.StatusLabel(ctx, s, now),
 		"location":  loc,
 		"usage":     texts.Usage(ctx, s.UsedBytes, s.VolumeBytes),
 		"volume":    texts.Volume(ctx, s.VolumeBytes),

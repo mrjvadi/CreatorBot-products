@@ -27,7 +27,7 @@ func backupTables() map[string]string {
 		"configs":           "id, panel_id, remote_ref, title, protocol, network, security, port, enabled",
 		"config_locations":  "config_id, location_id",
 		"config_categories": "config_id, category_id",
-		"config_hosts":      "id, config_id, inbound, sort, enabled, remark", // not data: it holds addresses
+		"config_hosts":      "id, config_id, inbound, sort, enabled, remark, display", // not data: it holds addresses; display keeps its kind
 		"service_configs":   "service_id, config_id",
 		"subs":              "id, name, enabled, created_at",
 		"sub_items":         "id, sub_id, sort, config_id, inbound, host_id",

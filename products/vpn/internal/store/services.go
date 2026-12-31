@@ -56,6 +56,21 @@ type Service struct {
 	CustomDays     int
 }
 
+// ShownStatus is the state display lines tell about v at now: the jobs may
+// not have marked a finished service yet, so its dates and volume count too.
+// Every surface that shows a display line uses this one state (LAW-BOT-VPN-09).
+func (v Service) ShownStatus(now time.Time) string {
+	switch {
+	case v.Status != "" && v.Status != SvcActive:
+		return v.Status
+	case v.ExpiresAt != nil && !v.ExpiresAt.After(now):
+		return SvcExpired
+	case v.VolumeBytes > 0 && v.UsedBytes >= v.VolumeBytes:
+		return SvcLimited
+	}
+	return SvcActive
+}
+
 const serviceCols = `s.id, s.user_id, coalesce(s.product_id, 0), s.product_title, s.price_minor, s.currency, s.panel_id,
 	coalesce(s.location_id, 0), coalesce((select l.label from locations l where l.instance_id = s.instance_id and l.id = s.location_id), ''),
 	s.remote_username, s.status, s.volume_bytes, s.used_bytes, s.expires_at, s.sub_url, s.synced_at, s.created_at,

@@ -21,8 +21,8 @@ func TestTheRule(t *testing.T) {
 		last  bool
 	}{
 		{name: "our own domain wins", in: delivery.Source{PageURL: "https://shop.example.com/s/t", SubURL: "https://p.example.com/sub/x"}, kind: delivery.Page, url: "https://shop.example.com/s/t"},
-		{name: "our own page on an IP is no domain", in: delivery.Source{PageURL: "https://203.0.113.1/s/t", SubURL: "https://p.example.com/sub/x"}, kind: delivery.Subscription, url: "https://p.example.com/sub/x"},
-		{name: "panel domain", in: delivery.Source{SubURL: "https://p.example.com:2096/sub/x", Links: cfg}, kind: delivery.Subscription, url: "https://p.example.com:2096/sub/x"},
+		{name: "our own page on an IP is no domain", in: delivery.Source{PageURL: "https://203.0.113.1/s/t", SubURL: "https://p.example.com/sub/x"}, kind: delivery.Nothing},
+		{name: "panel domain", in: delivery.Source{SubURL: "https://p.example.com:2096/sub/x", Links: cfg}, kind: delivery.Configs},
 		{name: "IPv4", in: delivery.Source{SubURL: "http://203.0.113.9:2096/sub/x", Links: cfg}, kind: delivery.Configs},
 		{name: "short IPv4", in: delivery.Source{SubURL: "http://127.1/sub/x", Links: cfg}, kind: delivery.Configs},
 		{name: "IPv6", in: delivery.Source{SubURL: "http://[2001:db8::1]:2096/sub/x", Links: cfg}, kind: delivery.Configs},
@@ -30,11 +30,11 @@ func TestTheRule(t *testing.T) {
 		{name: "machine name", in: delivery.Source{SubURL: "http://panel:2096/sub/x", Links: cfg}, kind: delivery.Configs},
 		{name: "no address", in: delivery.Source{Links: cfg}, kind: delivery.Configs},
 		{name: "stock config stored", in: delivery.Source{SubURL: "vless://id@h:1#s"}, kind: delivery.Configs},
-		{name: "IP and no configs", in: delivery.Source{SubURL: "http://203.0.113.9/sub/x"}, kind: delivery.Subscription, url: "http://203.0.113.9/sub/x", last: true},
+		{name: "IP and no configs", in: delivery.Source{SubURL: "http://203.0.113.9/sub/x"}, kind: delivery.Nothing},
 		{name: "localhost and no configs", in: delivery.Source{SubURL: "http://127.0.0.1/sub/x"}, kind: delivery.Nothing},
 		{name: "relative", in: delivery.Source{SubURL: "/sub/x"}, kind: delivery.Nothing},
 		{name: "empty", kind: delivery.Nothing},
-		{name: "replacement domain applied", rules: toDomain, in: delivery.Source{SubURL: "http://203.0.113.9:2096/sub/x", Links: cfg}, kind: delivery.Subscription, url: "http://cdn.example.net:2096/sub/x"},
+		{name: "panel link never given, configs are ours", rules: toDomain, in: delivery.Source{SubURL: "http://203.0.113.9:2096/sub/x", Links: cfg}, kind: delivery.Configs},
 		{name: "replacement domain not applied", rules: toDomain, in: delivery.Source{SubURL: "http://198.51.100.1/sub/x", Links: cfg}, kind: delivery.Configs},
 		{name: "replaced by an IP", rules: toIP, in: delivery.Source{SubURL: "https://panel.example.com/sub/x", Links: cfg}, kind: delivery.Configs},
 	}

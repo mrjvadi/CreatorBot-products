@@ -4,10 +4,8 @@ import (
 	"context"
 	"log/slog"
 	"regexp"
-	"slices"
 	"time"
 
-	"github.com/mrjvadi/products/vpn/internal/hostline"
 	"github.com/mrjvadi/products/vpn/internal/linkaddr"
 	"github.com/mrjvadi/products/vpn/internal/panel"
 	"github.com/mrjvadi/products/vpn/internal/store"
@@ -47,10 +45,12 @@ type Resolver struct {
 func (r *Resolver) For(ctx context.Context, v store.Service, p store.Panel, account *panel.User) Result {
 	ctx, cancel := context.WithTimeout(ctx, gatherTimeout)
 	defer cancel()
-	if lines, ok := r.SubFeed(ctx, v); ok {
-		// the replacement addresses are in the lines already
-		// Display lines are for the body an app fetches, not for a message.
-		return Decide(linkaddr.Rules{}, Source{PageURL: r.pageURL(ctx, v), Links: slices.DeleteFunc(lines, hostline.IsInfo)})
+	if lines, ok, err := r.SubFeed(ctx, v); err != nil {
+		return Result{} // fail closed, never the panel's lines raw
+	} else if ok {
+		// The replacement addresses are in the lines already, and display
+		// lines stand in the configs here as in the feed (LAW-BOT-VPN-09).
+		return Decide(linkaddr.Rules{}, Source{PageURL: r.pageURL(ctx, v), Links: lines})
 	}
 	if res, ok := r.hosted(ctx, v, p, account); ok {
 		return res
@@ -58,57 +58,36 @@ func (r *Resolver) For(ctx context.Context, v store.Service, p store.Panel, acco
 	return r.unchanged(ctx, v, p, account)
 }
 
-// unchanged is the answer for a service whose lines are the panel's own.
+// unchanged is the answer for a service with no sub and no host on: our own
+// list of its configs, or our page. The panel's subscription link is never
+// given (LAW-BOT-VPN-10); it only tells us where to read the lines.
 func (r *Resolver) unchanged(ctx context.Context, v store.Service, p store.Panel, account *panel.User) Result {
-	in := Source{SubURL: v.SubURL}
+	in := Source{PageURL: r.pageURL(ctx, v), SubURL: v.SubURL}
 	if account != nil {
 		in.Links = account.Links
 		if account.SubURL != "" {
 			in.SubURL = account.SubURL
 		}
 	}
-	page := r.pageURL(ctx, v)
 	in.SubURL = r.notOurs(in.SubURL)
-	asked := false
-	gather := func() {
-		if len(in.Links) == 0 && !asked {
-			in.Links, asked = r.configs(ctx, p, account, v), true
-		}
+	if len(in.Links) == 0 {
+		in.Links = r.configs(ctx, p, account, v)
 	}
-	if page != "" {
-		// The page's feed needs something to serve.
-		if in.SubURL == "" {
-			gather()
-		}
-		if in.SubURL != "" || len(in.Links) > 0 {
-			in.PageURL = page
-		}
+	lines, hosted, err := r.Lines(ctx, v, p, in.Links)
+	if err != nil {
+		return Result{} // fail closed, never the panel's lines raw
 	}
-	out := Decide(r.Rules(p), in)
-	if out.Kind == Page || (out.Kind == Subscription && !out.LastResort) || len(in.Links) > 0 {
-		return out
+	if hosted {
+		in.Links = lines
+		return Decide(linkaddr.Rules{}, in)
 	}
-	gather()
 	return Decide(r.Rules(p), in)
 }
 
-// Address is the link for a service card: never a config and never an
-// address by IP. It asks a panel only when the page could not otherwise be
-// judged.
+// Address is the link for a service card: our page, or nothing. The panel's
+// own link is never shown (LAW-BOT-VPN-10).
 func (r *Resolver) Address(ctx context.Context, v store.Service, p store.Panel) string {
-	if v.SubURL == "" && r.pageURL(ctx, v) != "" {
-		return r.For(ctx, v, p, nil).URL
-	}
-	page := r.pageURL(ctx, v)
-	if _, ok := r.SubFeed(ctx, v); ok {
-		return Decide(linkaddr.Rules{}, Source{PageURL: page}).URL
-	}
-	out := Decide(r.Rules(p), Source{PageURL: page, SubURL: v.SubURL})
-	// The panel's own link does not carry our hosts.
-	if out.LastResort || (out.Kind == Subscription && r.inbounds(ctx, v) != nil) {
-		return ""
-	}
-	return out.URL
+	return r.pageURL(ctx, v)
 }
 
 // Configs are the service's configs as the panel has them (not rewritten):
@@ -163,7 +142,7 @@ func (r *Resolver) account(ctx context.Context, p store.Panel, username string) 
 	return u
 }
 
-var shareLink = regexp.MustCompile(`^(vless|vmess|trojan|ss|ssr|hysteria|hysteria2|hy2|tuic|wireguard|socks)://[^\s<>"]+`)
+var shareLink = regexp.MustCompile(`^(vless|vmess|trojan|ss|ssr|hysteria|hysteria2|hy2|tuic|wireguard|wg|socks|socks5)://[^\s<>"]+`)
 
 // shareLinks keeps the configs of a downloaded feed: a feed may also carry
 // web addresses or a whole profile, which are not configs.

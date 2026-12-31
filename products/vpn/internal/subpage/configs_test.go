@@ -45,11 +45,15 @@ func TestThePageOpensWhileThePanelIsDown(t *testing.T) {
 
 func TestConfigLines(t *testing.T) {
 	vm := "vmess://" + base64.StdEncoding.EncodeToString([]byte(`{"ps":"آلمان <b>","add":"a.example.com"}`))
-	got := ConfigLines([]string{"#profile-web-page-url: https://panel.example", "https://panel.example/x", vm,
+	got := ConfigLines([]string{"#profile-web-page-url: https://panel.example", "https://panel.example/x",
+		"vless://00000000-0000-4000-8000-000000000007@127.0.0.1:1?encryption=none&security=none&type=tcp#demo", vm,
 		"hysteria2://p@h.example.com:443#%D8%AA%D8%B1%DA%A9%DB%8C%D9%87", "vless://u@h.example.com:443"})
-	want := [][2]string{{"آلمان <b>", "VMess"}, {"ترکیه", "Hysteria2"}, {"VLESS 3", "VLESS"}}
+	want := [][2]string{{"demo", "VLESS"}, {"آلمان <b>", "VMess"}, {"ترکیه", "Hysteria2"}, {"VLESS 4", "VLESS"}}
 	if len(got) != len(want) {
 		t.Fatalf("%d lines: %+v", len(got), got)
+	}
+	if !got[0].Display || got[1].Display {
+		t.Fatalf("display mark: %+v", got)
 	}
 	for i, w := range want {
 		if got[i].Name != w[0] || got[i].Protocol != w[1] {

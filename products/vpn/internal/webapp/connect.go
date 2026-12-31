@@ -51,11 +51,12 @@ func (a *app) connect(c *call) {
 		a.broken(c, "links", err)
 		return
 	}
-	// An unreadable panel leaves the links as it gave them, as in the chat.
+	// An unreadable panel record fails closed, as in the chat.
 	p, err := a.Store.Panel(c.ctx, out.Service.PanelID)
 	if err != nil {
 		a.Log.Warn("connect: panel unreadable", "panel", v.PanelID, "err", err)
-		p = store.Panel{}
+		a.broken(c, "panel", err)
+		return
 	}
 	res := a.Links.For(c.ctx, out.Service, p, &panel.User{SubURL: out.SubURL, Links: out.Links})
 	lines := res.Configs

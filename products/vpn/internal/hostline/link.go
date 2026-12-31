@@ -33,6 +33,8 @@ func parse(raw string) (link, bool) {
 		return parseVMess(raw)
 	case "ss":
 		return parseSS(raw)
+	case "wireguard", "wg", "socks", "socks5", "ssr":
+		return parseOpaque(raw)
 	}
 	return nil, false
 }
@@ -268,3 +270,36 @@ func (l shadowsocks) with(h Host, account Account, pick Rand) string {
 	}
 	return out
 }
+
+// opaque is a real line of a kind hosts cannot rewrite (WireGuard, SOCKS,
+// SSR): it is kept exactly as the panel gave it, so it can stand in a list
+// beside a display host instead of vanishing from it (LAW-BOT-VPN-09).
+type opaque struct {
+	raw     string
+	scheme_ string
+	server  string
+	number  int
+	title   string
+}
+
+func parseOpaque(raw string) (link, bool) {
+	scheme, _, found := strings.Cut(raw, "://")
+	if !found || scheme == "" {
+		return nil, false
+	}
+	out := opaque{raw: raw, scheme_: strings.ToLower(scheme)}
+	if u, err := url.Parse(raw); err == nil {
+		out.server, out.title = u.Hostname(), u.Fragment
+		out.number, _ = strconv.Atoi(u.Port())
+	}
+	return out, true
+}
+
+func (l opaque) scheme() string                  { return l.scheme_ }
+func (l opaque) address() string                 { return l.server }
+func (l opaque) name() string                    { return l.title }
+func (l opaque) port() int                       { return l.number }
+func (l opaque) transport() string               { return "" }
+func (l opaque) security() string                { return "" }
+func (l opaque) path() string                    { return "" }
+func (l opaque) with(Host, Account, Rand) string { return l.raw }

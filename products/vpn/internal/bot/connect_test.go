@@ -53,17 +53,19 @@ func TestWithOurOwnDomainTheCustomerGetsThePageLink(t *testing.T) {
 	}
 }
 
-func TestWithThePanelsDomainTheCustomerGetsItsLink(t *testing.T) {
+// The panel's own domain link is never given: our list of configs is
+// (LAW-BOT-VPN-10).
+func TestWithThePanelsDomainTheCustomerGetsOurConfigs(t *testing.T) {
 	r := newRig(t)
 	r.panels[r.pid].Links = []string{vlessA}
 	atBuy, atTap, v := bought(t, r)
-	for _, got := range []string{atBuy, atTap} {
-		if !strings.Contains(got, "لینک اشتراک (") || !strings.Contains(got, v.SubURL) || !strings.Contains(got, vlessA) {
-			t.Fatal(got)
+	for _, got := range []string{atBuy, atTap, card(r, v.ID)} {
+		if strings.Contains(got, v.SubURL) || strings.Contains(got, "لینک اشتراک (") {
+			t.Fatal("the panel's link was given:", got)
 		}
 	}
-	if got := card(r, v.ID); !strings.Contains(got, v.SubURL) {
-		t.Fatal(got)
+	if !strings.Contains(atBuy, vlessA) {
+		t.Fatal(atBuy)
 	}
 }
 

@@ -26,13 +26,18 @@ func scanHost(r pgx.CollectableRow) (ConfigHost, error) {
 	var enabled bool
 	var remark string
 	var data []byte
-	if err := r.Scan(&h.ConfigID, &h.Inbound, &id, &enabled, &remark, &data); err != nil {
+	var display bool
+	if err := r.Scan(&h.ConfigID, &h.Inbound, &id, &enabled, &remark, &data, &display); err != nil {
 		return h, err
 	}
 	if err := json.Unmarshal(data, &h.Host); err != nil {
 		return h, err
 	}
-	h.ID, h.Enabled, h.Remark = id, enabled, remark
+	h.ID, h.Enabled, h.Remark, h.Display = id, enabled, remark, display || h.Display
+	if h.Display {
+		h.Host = h.Host.Normalized()
+		h.ID, h.Enabled, h.Remark = id, enabled, remark
+	}
 	for _, l := range []*[]string{&h.Address, &h.SNI, &h.HostHeader, &h.ALPN, &h.Status} {
 		if *l == nil {
 			*l = []string{}
@@ -42,7 +47,7 @@ func scanHost(r pgx.CollectableRow) (ConfigHost, error) {
 }
 
 func (s *Store) queryHosts(ctx context.Context, where string, args ...any) ([]ConfigHost, error) {
-	rows, err := s.pool.Query(ctx, `select config_id, inbound, id, enabled, remark, data from config_hosts `+where+
+	rows, err := s.pool.Query(ctx, `select config_id, inbound, id, enabled, remark, data, display from config_hosts `+where+
 		` order by config_id, inbound, sort, id`, args...)
 	if err != nil {
 		return nil, err
@@ -122,22 +127,28 @@ func hostData(h hostline.Host) ([]byte, error) {
 // SaveConfigHost adds a host (h.ID 0, at the end) or replaces the one h.ID
 // names, and returns its id.
 func (s *Store) SaveConfigHost(ctx context.Context, h ConfigHost) (int64, error) {
+	h.Host = h.Host.Normalized()
 	data, err := hostData(h.Host)
 	if err != nil {
 		return 0, wrap("save host", err)
 	}
 	var id int64
 	if h.ID == 0 {
-		err = s.pool.QueryRow(ctx, `insert into config_hosts (config_id, inbound, sort, enabled, remark, data)
-			select $1, $2, coalesce(max(sort) + 1, 0), $3, $4, $5 from config_hosts where config_id = $1 and inbound = $2
-			having count(*) < $6 returning id`, h.ConfigID, h.Inbound, h.Enabled, h.Remark, data, maxHosts).Scan(&id)
+		err = s.pool.QueryRow(ctx, `insert into config_hosts (config_id, inbound, sort, enabled, remark, data, display)
+			select $1, $2, coalesce(max(sort) + 1, 0), $3, $4, $5, $7 from config_hosts where config_id = $1 and inbound = $2
+			having count(*) < $6 returning id`, h.ConfigID, h.Inbound, h.Enabled, h.Remark, data, maxHosts, h.Display).Scan(&id)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return 0, wrap("save host: too many hosts", ErrInvalid)
 		}
 		return id, wrap("save host", err)
 	}
+	// A display host never becomes a real one, nor the reverse (LAW-BOT-VPN-09).
 	err = s.pool.QueryRow(ctx, `update config_hosts set enabled = $3, remark = $4, data = $5, updated_at = now()
-		where config_id = $1 and id = $2 returning id`, h.ConfigID, h.ID, h.Enabled, h.Remark, data).Scan(&id)
+		where config_id = $1 and id = $2 and display = $6 returning id`,
+		h.ConfigID, h.ID, h.Enabled, h.Remark, data, h.Display).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, wrap("save host: display kind cannot change", ErrInvalid)
+	}
 	return id, wrap("save host", err)
 }
 

@@ -35,6 +35,7 @@
     "sub.disabled": "Disabled",
     "sub.on_hold": "Waiting",
     "sub.hint": "If a button does nothing, copy the link and paste it in the app.",
+    "sub.display": "Display only",
     "sub.preview": "Preview",
     "sub.usagebar": "Usage",
     "sub.daysunit": "days",

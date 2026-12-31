@@ -1,6 +1,7 @@
 package hostline
 
 import (
+	"fmt"
 	"net/url"
 	"slices"
 	"strconv"
@@ -65,7 +66,37 @@ func inReadingOrder(text string, values map[string]string) map[string]string {
 // no app takes two for one.
 func InfoLink(n int, text string, account Account) string {
 	last := strconv.Itoa(n)
+	if len(last) > 12 {
+		last = last[len(last)-12:]
+	}
 	id := infoID + strings.Repeat("0", 12-len(last)) + last
+	u := url.URL{Scheme: "vless", User: url.User(id), Host: infoServer,
+		RawQuery: "encryption=none&security=none&type=tcp", Fragment: InfoName(text, account)}
+	return u.String()
+}
+
+// DisplayLink is the line a display host makes: its name with the account's
+// values of this fetch, on the local address, with a made-up id.
+func DisplayLink(h Host, account Account) string {
+	n := int(h.ID)
+	if n <= 0 {
+		n = 1
+	}
+	text := h.Remark
+	if !strings.Contains(text, "نمایشی") && !strings.Contains(strings.ToLower(text), "display") {
+		text = "نمایشی | " + text
+	}
+	text = strings.Map(func(r rune) rune {
+		switch {
+		case r >= '۰' && r <= '۹':
+			return '0' + (r - '۰')
+		case r >= '٠' && r <= '٩':
+			return '0' + (r - '٠')
+		}
+		return r
+	}, text)
+	// Its id lives in its own namespace, apart from display lines of a sub.
+	id := infoID + fmt.Sprintf("f%011x", n&0xfffffffffff)
 	u := url.URL{Scheme: "vless", User: url.User(id), Host: infoServer,
 		RawQuery: "encryption=none&security=none&type=tcp", Fragment: InfoName(text, account)}
 	return u.String()

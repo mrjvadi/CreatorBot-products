@@ -15,6 +15,7 @@ import (
 
 	kitlang "github.com/mrjvadi/products/kit/lang"
 	"github.com/mrjvadi/products/vpn/internal/lang"
+	"github.com/mrjvadi/products/vpn/internal/store"
 )
 
 // Looks of the page; "custom" uses the owner's colors.
@@ -89,7 +90,7 @@ type pageData struct {
 
 // words are the keys (under "sub.") of every text of the page.
 func words() []string {
-	return []string{"traffic", "unlimited", "left", "days", "expires", "never", "onhold", "link", "copy", "copied", "scan", "connect", "pick", "add", "support", "active", "expired", "limited", "disabled", "on_hold", "hint", "preview", "usagebar", "daysunit", "expirestoday", "of", "configs", "configs_down", "copy_one", "copy_all"}
+	return []string{"traffic", "unlimited", "left", "days", "expires", "never", "onhold", "link", "copy", "copied", "scan", "connect", "pick", "add", "support", "active", "expired", "limited", "disabled", "on_hold", "hint", "preview", "usagebar", "daysunit", "expirestoday", "of", "configs", "configs_down", "copy_one", "copy_all", "display"}
 }
 
 // printer writes the view's language.
@@ -184,20 +185,13 @@ func (v View) vars() template.CSS {
 }
 
 func (v View) statusKind() string {
-	now := v.Now
-	switch {
-	case v.Status == "disabled" || v.Status == "removed":
+	// The one status truth, as the display lines tell it.
+	shown := store.Service{Status: v.Status, UsedBytes: v.Used, VolumeBytes: v.Volume,
+		ExpiresAt: v.ExpiresAt}.ShownStatus(v.Now)
+	if shown == "disabled" || shown == "removed" {
 		return "disabled"
-	case v.Status == "on_hold":
-		return "on_hold"
-	case v.ExpiresAt != nil && !v.ExpiresAt.After(now):
-		return "expired"
-	case v.Status == "expired" || v.Status == "limited":
-		return v.Status
-	case v.Volume > 0 && v.Used >= v.Volume:
-		return "limited"
 	}
-	return "active"
+	return shown
 }
 
 func (v View) build() pageData {

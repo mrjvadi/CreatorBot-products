@@ -65,15 +65,20 @@ func (s *Store) SubFor(ctx context.Context, serviceID int64) (Plan, error) {
 	if err != nil {
 		return Plan{}, wrap("sub of a service", err)
 	}
+	var infoOnly Plan
 	for _, id := range []int64{own, product} {
 		if id == 0 {
 			continue
 		}
-		if plan, err := s.subPlan(ctx, id); err != nil || len(plan.Lines) > 0 {
+		plan, err := s.subPlan(ctx, id)
+		if err != nil || len(plan.Lines) > 0 {
 			return plan, err
 		}
+		if len(infoOnly.Info) == 0 {
+			infoOnly = plan // display lines still stand beside the serving lines
+		}
 	}
-	return Plan{}, nil
+	return infoOnly, nil
 }
 
 // ProductSub is the usable lines of a product's sub, none when it has none.
@@ -122,9 +127,6 @@ func (s *Store) subPlan(ctx context.Context, id int64) (Plan, error) {
 		if e, ok := entryOf(it, configs, hosts); ok {
 			out.Lines = append(out.Lines, e)
 		}
-	}
-	if len(out.Lines) == 0 {
-		return Plan{}, nil
 	}
 	return out, nil
 }

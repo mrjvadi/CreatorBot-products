@@ -3,7 +3,12 @@ import type { Host } from './api'
 
 export const blankHost = (): Host => ({
   id: 0, remark: '', address: [], port: 0, sni: [], host_header: [], path: '', security: '', alpn: [], fingerprint: '',
-  allow_insecure: false, sni_as_host: false, enabled: true, status: [],
+  allow_insecure: false, sni_as_host: false, enabled: true, status: [], display: false,
+})
+
+/** A display host: one tap makes it; the server forces 127.0.0.1:1 (LAW-BOT-VPN-09). */
+export const displayHost = (): Host => ({
+  ...blankHost(), display: true, remark: 'نمایشی | {DATA_LEFT} | {DAYS_LEFT} روز', address: ['127.0.0.1'], port: 1,
 })
 
 export type Draft = Omit<Host, 'address' | 'sni' | 'host_header' | 'port'> & { address: string; sni: string; host_header: string; port: string }

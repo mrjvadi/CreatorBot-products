@@ -22,7 +22,10 @@ const (
 )
 
 // ConfigLine is one config as the page lists it.
-type ConfigLine struct{ Name, Protocol, Link string }
+type ConfigLine struct {
+	Name, Protocol, Link string
+	Display              bool // a display line: shown, never connects (LAW-BOT-VPN-09)
+}
 
 // configs is the page's list: exactly what an app gets from the same link.
 // asked false: the owner keeps the list off the page.
@@ -48,14 +51,13 @@ func ConfigLines(links []string) []ConfigLine {
 	for _, l := range links {
 		scheme, _, _ := strings.Cut(l, "://")
 		scheme = strings.ToLower(scheme)
-		// a display line shows usage and expiry, which the page shows already
-		if !shareLink.MatchString(l) || scheme == "http" || scheme == "https" || hostline.IsInfo(l) {
+		if !shareLink.MatchString(l) || scheme == "http" || scheme == "https" {
 			continue
 		}
 		if len(out) == configsShown {
 			break
 		}
-		c := ConfigLine{Name: configName(l), Protocol: protocolName(scheme), Link: l}
+		c := ConfigLine{Name: configName(l), Protocol: protocolName(scheme), Link: l, Display: hostline.IsInfo(l)}
 		if c.Name == "" {
 			c.Name = c.Protocol + " " + strconv.Itoa(len(out)+1)
 		}

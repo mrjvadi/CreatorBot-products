@@ -25,7 +25,7 @@ func TestAProductWithASubIsMadeOnEveryPanelOfTheSub(t *testing.T) {
 	if v.PanelID != r.pids[2] {
 		t.Fatalf("own panel %d, want the sub's first %d", v.PanelID, r.pids[2])
 	}
-	got, ok := r.d.SubFeed(context.Background(), r.service(v.ID))
+	got, ok, _ := r.d.SubFeed(context.Background(), r.service(v.ID))
 	if !ok || len(got) != 2 || !strings.Contains(got[0], "p2.") || !strings.Contains(got[1], "p1.") {
 		t.Fatalf("feed in the sub's order: %v %v", ok, got)
 	}
@@ -46,7 +46,7 @@ func TestEditingASubKeepsTheTokenAndChangesTheList(t *testing.T) {
 	if err != nil || after != token {
 		t.Fatalf("token changed: %v", err)
 	}
-	got, _ := r.d.SubFeed(ctx, r.service(v.ID))
+	got, _, _ := r.d.SubFeed(ctx, r.service(v.ID))
 	if len(got) != 2 || !strings.Contains(got[0], "p1.") {
 		t.Fatalf("new order not served: %v", got)
 	}
@@ -56,7 +56,7 @@ func TestEditingASubKeepsTheTokenAndChangesTheList(t *testing.T) {
 	if u := r.mustOn(0); u.Status != panel.StatusDisabled {
 		t.Fatalf("dropped panel still %s", u.Status)
 	}
-	if got, _ = r.d.SubFeed(ctx, r.service(v.ID)); len(got) != 1 {
+	if got, _, _ = r.d.SubFeed(ctx, r.service(v.ID)); len(got) != 1 {
 		t.Fatalf("dropped line still served: %v", got)
 	}
 }
@@ -71,13 +71,13 @@ func TestTheServicesOwnSubBeatsItsProducts(t *testing.T) {
 		t.Fatal(err)
 	}
 	r.sync()
-	if got, _ := r.d.SubFeed(ctx, r.service(v.ID)); len(got) != 2 {
+	if got, _, _ := r.d.SubFeed(ctx, r.service(v.ID)); len(got) != 2 {
 		t.Fatalf("own sub: %v", got)
 	}
 	// an own sub with nothing usable falls back to the product's
 	r.sub(own, nil)
 	r.sync()
-	if got, _ := r.d.SubFeed(ctx, r.service(v.ID)); len(got) != 1 || !strings.Contains(got[0], "p0.") {
+	if got, _, _ := r.d.SubFeed(ctx, r.service(v.ID)); len(got) != 1 || !strings.Contains(got[0], "p0.") {
 		t.Fatalf("fallback to the product's sub: %v", got)
 	}
 }
@@ -115,7 +115,7 @@ func TestSwitchedOffOrUnusableASubIsNotThere(t *testing.T) {
 		t.Fatal(err)
 	}
 	v := r.sold("a")
-	if _, ok := r.d.SubFeed(ctx, v); ok {
+	if _, ok, _ := r.d.SubFeed(ctx, v); ok {
 		t.Fatal("switched off, yet composed")
 	}
 	if list, _ := r.st.Accounts(ctx, v.ID); len(list) != 0 || r.accounts() != 1 {

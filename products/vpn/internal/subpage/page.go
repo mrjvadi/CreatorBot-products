@@ -88,7 +88,7 @@ li{margin:4px 0}
  <section class="card cfgs">
   {{range $i, $c := .Configs}}
   <div class="cfg">
-   <div class="row"><b dir="auto">{{$c.Name}}</b><small dir="ltr">{{$c.Protocol}}</small></div>
+   <div class="row"><b dir="auto">{{$c.Name}}</b><small dir="ltr">{{$c.Protocol}}{{if $c.Display}} · {{index $.T "display"}}{{end}}</small></div>
    <div class="row"><input class="field" id="c{{$i}}" readonly value="{{$c.Link}}" aria-label="{{$c.Name}}"><button class="btn small" type="button" data-copy="c{{$i}}" data-done="{{index $.T "copied"}}" aria-label="{{index $.T "copy_one"}} {{$c.Name}}">{{index $.T "copy_one"}}</button></div>
   </div>
   {{else}}<span class="muted">{{index .T "configs_down"}}</span>{{end}}

@@ -196,8 +196,9 @@ func TestHostsAreCountedOrderedAndOnlyThenServed(t *testing.T) {
 	}
 }
 
-// What the panel no longer lists is kept and marked; an empty answer marks
-// nothing.
+// What the panel no longer lists is quarantined at the first complete sync
+// and deleted at the second; an empty or incomplete answer marks and
+// deletes nothing (LAW-BOT-VPN-10).
 func TestASyncNeverSwitchesTheShopOffByAccident(t *testing.T) {
 	ctx := context.Background()
 	s := open(t, testdb.New(t), "inst_A")
@@ -221,5 +222,33 @@ func TestASyncNeverSwitchesTheShopOffByAccident(t *testing.T) {
 	same(t, "vanished", offered(t, s, de), map[int][]string{})
 	if oldSale(t, s, de)[p] != nil {
 		t.Fatal("an old bot still sells what is gone")
+	}
+	refs := func() map[string]bool {
+		out := map[string]bool{}
+		list, err := s.Configs(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, c := range list {
+			out[c.Ref] = c.Missing()
+		}
+		return out
+	}
+	if got := refs(); !got["vless"] {
+		t.Fatalf("first absence must quarantine, not delete: %v", got)
+	}
+	sync()
+	if got := refs(); !got["vless"] {
+		t.Fatalf("an empty answer deleted or unmarked: %v", got)
+	}
+	sync("trojan", "")
+	if got := refs(); !got["vless"] {
+		t.Fatalf("an incomplete answer deleted: %v", got)
+	}
+	sync("trojan")
+	if got := refs(); len(got) != 1 {
+		t.Fatalf("second complete absence must delete: %v", got)
+	} else if _, there := got["vless"]; there {
+		t.Fatalf("gone config still there: %v", got)
 	}
 }

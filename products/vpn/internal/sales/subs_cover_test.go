@@ -12,7 +12,7 @@ import (
 // feed is what the customer of a service is given, joined.
 func (r *subRig) feed(id int64) string {
 	r.t.Helper()
-	lines, _ := r.d.SubFeed(context.Background(), r.service(id))
+	lines, _, _ := r.d.SubFeed(context.Background(), r.service(id))
 	return strings.Join(lines, "\n")
 }
 
@@ -162,7 +162,7 @@ func TestSwitchedOffEveryPathBehavesAsBefore(t *testing.T) {
 	r.sync()
 	r.used(v.ID, 3)
 	single("sync")
-	if _, ok := r.d.SubFeed(ctx, r.service(v.ID)); ok || r.s.Shared(ctx, v.ID) {
+	if _, ok, _ := r.d.SubFeed(ctx, r.service(v.ID)); ok || r.s.Shared(ctx, v.ID) {
 		t.Fatal("delivery still composes a sub")
 	}
 	r.now = r.service(v.ID).ExpiresAt.Add(time.Hour)
