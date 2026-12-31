@@ -2,7 +2,7 @@
 .pad { padding-inline: 4px; }
 .center { text-align: center; }
 .block { display: block; }
-.ellipsis { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: end; }
+.ellipsis { display: block; overflow-wrap: anywhere; text-align: end; }
 .amount { display: block; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.6; }
 .amount.big { font-size: 26px; }
 .back-btn { margin-inline-end: 2px; }
@@ -68,7 +68,7 @@ label.choice { cursor: pointer; margin: 0; }
 .qr-none { text-align: center; }
 .link-card { display: flex; flex-direction: column; gap: 10px; }
 .link-card .m-card-head { margin: 0; }
-code.link { display: block; width: 100%; background: var(--m-fill); border: 0; padding: 8px 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--m-hint); }
+code.link { display: block; width: 100%; background: var(--m-fill); border: 0; padding: 8px 10px; overflow-wrap: anywhere; color: var(--m-hint); }
 .app .m-row { gap: 8px; }
 .app-name, .app-name:hover { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-height: 44px; padding: 0; background: none; border: 0; border-radius: 0; color: inherit; font: inherit; text-align: start; }
 .m-chevron.flip { transform: none; transition: transform var(--t-fast); }

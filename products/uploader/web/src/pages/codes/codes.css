@@ -112,7 +112,7 @@ tr.row-link:hover .codes-chev { color: var(--accent); }
 .code-danger h2 { margin-bottom: 2px; }
 .code-danger .lead { margin: 0; }
 .url {
-  direction: ltr; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 44px; display: flex; align-items: center;
+  direction: ltr; text-align: left; overflow-wrap: anywhere; min-height: 44px; display: flex; align-items: center;
   font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding: 8px 12px;
   background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-md); color: var(--text);
 }

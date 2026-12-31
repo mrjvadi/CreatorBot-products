@@ -21,12 +21,12 @@ a.next-change:hover { background: var(--surface-2); }
 .tl { position: relative; display: flex; flex-direction: column; gap: 10px; --tl-label: 172px; --tl-gap: 12px; }
 .tl-row { display: grid; grid-template-columns: var(--tl-label) minmax(0, 1fr); gap: var(--tl-gap); align-items: center; }
 .tl-label { display: flex; flex-direction: column; min-width: 0; line-height: 1.5; }
-.tl-label b { font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-label b { font-size: var(--fs-sm); overflow-wrap: anywhere; }
 .tl-label small { color: var(--muted); font-size: var(--fs-xs); }
 .tl-bar { position: relative; block-size: 30px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--line); overflow: hidden;
   background-image: repeating-linear-gradient(90deg, transparent 0 calc(16.6667% - 1px), var(--c-grid) calc(16.6667% - 1px) 16.6667%); }
 .tl-seg { position: absolute; inset-block: 3px; border-radius: 6px; display: flex; align-items: center; padding-inline: 8px; overflow: hidden; color: var(--on-accent); font-size: var(--fs-xs); font-weight: 600; font-style: normal; background: var(--c1); }
-.tl-seg span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-seg span { overflow-wrap: anywhere; }
 .tl-seg.c1 { background: var(--c3); } .tl-seg.c2 { background: var(--c2); } .tl-seg.c3 { background: var(--c-hot); }
 .tl-row.dim .tl-seg { background: repeating-linear-gradient(135deg, var(--c-bar) 0 6px, var(--muted) 6px 12px); opacity: .65; }
 .tl-words { margin: 0; color: var(--text-2); font-size: var(--fs-xs); position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -64,7 +64,7 @@ a.next-change:hover { background: var(--surface-2); }
 .ad-top .title { font-weight: 700; font-size: var(--fs-lg); color: var(--text); overflow-wrap: anywhere; min-width: 0; }
 .ad-top .pill { flex: none; }
 .ad-head .meta { display: flex; align-items: center; gap: 4px 10px; color: var(--muted); font-size: var(--fs-xs); min-width: 0; }
-.ad-head .tg-chip { min-width: 0; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-head .tg-chip { min-width: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
 .ad-head .meta span:not(.tg-chip) { flex: none; }
 .ad-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 14px; margin: 0; font-size: var(--fs-sm); }
 .ad-facts div { display: contents; }

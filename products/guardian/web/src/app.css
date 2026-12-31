@@ -11,7 +11,7 @@
 .link-out { display: flex; gap: 8px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); }
 .link-out:last-child { border-bottom: 0; }
 .link-out .grow { flex: 1; min-width: 0; }
-.link-out code { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.link-out code { max-width: 100%; overflow-wrap: anywhere; display: block; }
 .steps { list-style: none; margin: 12px 0 0; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-md); }
 .steps li { display: flex; gap: 8px; align-items: center; }
 .steps .done { color: var(--ok); } .steps .bad { color: var(--danger); } .steps .wait { color: var(--muted); }
@@ -41,7 +41,7 @@
 /* bots */
 .bot-head { display: flex; align-items: center; gap: 12px; }
 .bot-head .grow { flex: 1; min-width: 0; }
-.bot-head .name { font-weight: 700; font-size: var(--fs-lg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bot-head .name { font-weight: 700; font-size: var(--fs-lg); overflow-wrap: anywhere; }
 .bot-head .meta { display: flex; gap: 6px 10px; flex-wrap: wrap; align-items: center; margin-top: 4px; color: var(--muted); font-size: var(--fs-xs); }
 .bot-card .rows { margin-top: 10px; border-top: 1px solid var(--line); }
 .bot-card .switch { padding: 10px 0; }

@@ -10,7 +10,7 @@
 .bc-code[aria-checked='true'] { background: var(--accent-soft); }
 .bc-code:disabled { opacity: 0.6; cursor: not-allowed; }
 .bc-code .grow { flex: 1; min-width: 0; }
-.bc-code .t { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bc-code .t { font-weight: 500; overflow-wrap: anywhere; }
 .bc-code .m { color: var(--muted); font-size: 12.5px; display: flex; gap: 8px; flex-wrap: wrap; }
 .bc-code .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; direction: ltr; unicode-bidi: isolate; }
 .bc-code svg { width: 18px; height: 18px; flex: none; color: var(--accent); }

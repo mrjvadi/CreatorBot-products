@@ -12,7 +12,7 @@
 .dlv-items > li:last-child { border-bottom: 0; }
 .dlv-items .idx { color: var(--muted); font-size: 12.5px; }
 .dlv-items .what { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
-.dlv-items .cap { flex: 1 1 140px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dlv-items .cap { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; }
 .dlv-items .opts { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .dlv-items .opts .switch { padding: 0; gap: 10px; }
 .dlv-items .opts .switch + .switch { border-top: 0; }

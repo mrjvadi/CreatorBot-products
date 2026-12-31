@@ -5,7 +5,7 @@
 .nl-head .switch { margin-inline-start: auto; }
 .nl-name { min-width: 0; overflow-wrap: anywhere; }
 .nl-url { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
-.nl-url code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; font-size: var(--fs-xs); }
+.nl-url code { flex: 1; min-width: 0; overflow-wrap: anywhere; text-align: left; font-size: var(--fs-xs); }
 .nl-url button { flex: none; }
 .nl-nums { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 8px 0 0; }
 .nl-nums div { display: flex; align-items: baseline; gap: 6px; }

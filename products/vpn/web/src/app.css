@@ -171,4 +171,4 @@ button.link:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px;
 .sub-use { display: block; margin-top: 8px; }
 .config-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; flex: 1 1 240px; min-width: 0; }
 .config-list li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; justify-items: start; }
-.config-list .link-text { justify-self: stretch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.config-list .link-text { justify-self: stretch; overflow-wrap: anywhere; }

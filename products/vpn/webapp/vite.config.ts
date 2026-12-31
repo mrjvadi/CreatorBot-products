@@ -1,10 +1,11 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 import { panelConfig } from '../../webkit/vite.shared'
 
 // The panels' settings with this app's own output: served under /app/ on the
 // public address, assets named by content because the server marks them immutable.
-const shared = panelConfig({ appDir: import.meta.dirname, plugins: [react()], apiPort: 8092 })
+const shared = panelConfig({ appDir: import.meta.dirname, plugins: [react(), tailwindcss()], apiPort: 8092 })
 
 export default defineConfig({
   ...shared,

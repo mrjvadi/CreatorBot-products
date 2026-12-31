@@ -1,4 +1,5 @@
 import type { Screen as ScreenType } from '@kit/miniapp/router'
+import { PageMotion } from '@kit/components/motion'
 import { Buy } from './Buy'
 import { ConnectScreen } from './Connect'
 import { Custom } from './Custom'
@@ -13,6 +14,10 @@ import { WalletScreen } from './Wallet'
 
 export function Screen({ name, params }: ScreenType) {
   const id = params.id ?? ''
+  return <PageMotion route={name + ':' + id}>{screen(name, id, params)}</PageMotion>
+}
+
+function screen(name: string, id: string, params: ScreenType['params']) {
   switch (name) {
     case 'services': return <Services />
     case 'service': return <ServiceScreen id={id} />
