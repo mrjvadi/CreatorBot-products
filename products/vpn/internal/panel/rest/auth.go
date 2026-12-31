@@ -62,6 +62,6 @@ func (h Header) Apply(r *http.Request, cred string) { r.Header.Set(h.Name, cred)
 
 // FromConfig builds the Client every driver uses for cfg.
 func FromConfig(kind string, cfg panel.Config, auth Auth, cookies bool, stale func(int) bool) *Client {
-	return New(Options{Kind: kind, BaseURL: cfg.Root(), Auth: auth, Timeout: cfg.Timeout, InsecureTLS: cfg.InsecureTLS,
+	return New(Options{Kind: kind, BaseURL: cfg.Root(), Auth: auth, Timeout: cfg.Timeout, InsecureTLS: cfg.InsecureTLS, CertPin: cfg.CertPin, OnCertPin: cfg.OnCertPin,
 		Cookies: cookies, Stale: stale, Secrets: cfg.Secrets(), Log: cfg.Log})
 }

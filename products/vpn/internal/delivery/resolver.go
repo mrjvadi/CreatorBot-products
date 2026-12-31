@@ -35,9 +35,11 @@ type Resolver struct {
 	PageSwitch func(ctx context.Context) bool
 	Open       func(ctx context.Context, p store.Panel) (panel.Panel, error)
 	Fetch      subpage.Fetcher // nil: the page's own downloader
-	Hosts      Hosts           // nil: no hosts of ours
-	Subs       Subs            // nil: no subs
-	Now        func() time.Time
+	// PinStore records a first-use panel certificate fingerprint.
+	PinStore func(ctx context.Context, panelID int, fingerprint string) error
+	Hosts    Hosts // nil: no hosts of ours
+	Subs     Subs  // nil: no subs
+	Now      func() time.Time
 }
 
 // For is what the customer of v receives. account is what the panel just said
@@ -133,7 +135,11 @@ func (r *Resolver) configs(ctx context.Context, p store.Panel, account *panel.Us
 	if !linkaddr.IsWeb(sub) {
 		return nil
 	}
-	body, err := subpage.Download(ctx, r.Fetch, sub, subpage.SelfSigned(p, sub))
+	var onPin func(string) error
+	if r.PinStore != nil && subpage.PinCapture(p, sub) {
+		onPin = func(fp string) error { return r.PinStore(ctx, p.ID, fp) }
+	}
+	body, err := subpage.Download(ctx, r.Fetch, sub, subpage.SelfSigned(p, sub), subpage.PinFor(p, sub), onPin)
 	if err != nil {
 		// The error may carry the address and the subscription id.
 		slog.Default().Info("delivery: subscription feed unreadable", "service", v.ID)

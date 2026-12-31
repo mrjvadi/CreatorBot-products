@@ -21,8 +21,8 @@ import (
 const feedLink = "vless://id@h.example.com:443#a"
 
 // feed serves a base64 subscription and remembers what was asked.
-func feed(asked *[]string) func(context.Context, string, string, bool) ([]byte, error) {
-	return func(_ context.Context, u, _ string, _ bool) ([]byte, error) {
+func feed(asked *[]string) func(context.Context, string, string, bool, string, func(string) error) ([]byte, error) {
+	return func(_ context.Context, u, _ string, _ bool, _ string, _ func(string) error) ([]byte, error) {
 		*asked = append(*asked, u)
 		return []byte(base64.StdEncoding.EncodeToString([]byte(feedLink + "\nhttps://not.a.config/\n"))), nil
 	}
@@ -69,8 +69,12 @@ func TestConfigsAreReadFromAFeedWithABadCertificateOnAnotherPort(t *testing.T) {
 	}))
 	defer srv.Close()
 	v := store.Service{SubURL: srv.URL + "/sub/x"}
-	r := &delivery.Resolver{}
+	var pinned string
+	r := &delivery.Resolver{PinStore: func(_ context.Context, _ int, fp string) error { pinned = fp; return nil }}
 	got := r.For(t.Context(), v, store.Panel{InsecureTLS: true, Host: "127.0.0.1:1"}, nil)
+	if pinned == "" {
+		t.Fatal("first-use fingerprint was not pinned")
+	}
 	if got.Kind != delivery.Configs || !slices.Equal(got.Configs, []string{feedLink}) {
 		t.Fatal(got)
 	}
@@ -81,7 +85,9 @@ func TestConfigsAreReadFromAFeedWithABadCertificateOnAnotherPort(t *testing.T) {
 
 // A feed that cannot be read leaves the address by IP: better than nothing.
 func TestAnUnreadableFeedLeavesTheAddressByIP(t *testing.T) {
-	r := &delivery.Resolver{Fetch: func(context.Context, string, string, bool) ([]byte, error) { return nil, errors.New("down") }}
+	r := &delivery.Resolver{Fetch: func(context.Context, string, string, bool, string, func(string) error) ([]byte, error) {
+		return nil, errors.New("down")
+	}}
 	v := store.Service{SubURL: "http://203.0.113.9/sub/x"}
 	got := r.For(t.Context(), v, store.Panel{}, nil)
 	if got.Kind != delivery.Subscription || !got.LastResort || got.URL != v.SubURL {

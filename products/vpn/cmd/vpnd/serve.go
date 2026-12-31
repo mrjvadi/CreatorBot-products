@@ -96,6 +96,16 @@ func serve(p *run.Process, cfg run.BotSettings) error {
 	if err := st.AdoptConfigs(p.Ctx); err != nil {
 		return err
 	}
+	// Existing http panels get their permanent badge (LAW-BOT-VPN-08).
+	if _, err := st.BackfillPlainHTTP(p.Ctx); err != nil {
+		return err
+	}
+	// No subscription token stays in plaintext (LAW-BOT-VPN-08).
+	if n, err := st.MigrateSubTokens(p.Ctx); err != nil {
+		return err
+	} else if n > 0 {
+		p.Log.Info("subscription tokens sealed", "count", n)
+	}
 	sw, err := switches.New(st, p.Log)
 	if err != nil {
 		return err
@@ -134,7 +144,7 @@ func serve(p *run.Process, cfg run.BotSettings) error {
 // newResolver decides what a customer receives, the page included only while
 // the owner's switch is on.
 func newResolver(p *run.Process, st *store.Store, sw *features.Service, pageOn bool) *delivery.Resolver {
-	return &delivery.Resolver{Tokens: st, Hosts: st, PageOn: pageOn, PublicURL: p.Inst.PublicURL, Open: connector(st),
+	return &delivery.Resolver{Tokens: st, Hosts: st, PinStore: st.SetPanelCertPin, PageOn: pageOn, PublicURL: p.Inst.PublicURL, Open: connector(st),
 		PageSwitch: func(ctx context.Context) bool { return sw.On(ctx, switches.SubPage) }}
 }
 
@@ -275,11 +285,10 @@ func startBot(p *run.Process, st *store.Store, sw *features.Service, links *deli
 	p.Loops.Go(func() { b.WatchMenuButton(p.Ctx) })
 	p.Loops.Go(func() { run.Every(p.Ctx, jobEvery, housekeeping.Tick) })
 	p.Loops.Go(func() { run.Every(p.Ctx, recoverEvery, func(ctx context.Context) { sell.Recover(ctx, recoverAge) }) })
-	if outgoing.FromEnv().On() {
-		// The switch restarts the bot, so panels already on http:// are told here.
-		plain := plainwarn.Warner{Store: st, Alert: voice.NotifyAdmins, Log: p.Log}
-		p.Loops.Go(func() { run.Every(p.Ctx, recoverEvery, plain.Sweep) })
-	}
+	// Panels on http:// or with an accepted self-signed certificate are
+	// told about, direct or through the outgoing server (LAW-BOT-VPN-08).
+	plain := plainwarn.Warner{Store: st, Alert: voice.NotifyAdmins, Log: p.Log}
+	p.Loops.Go(func() { run.Every(p.Ctx, recoverEvery, plain.Sweep) })
 
 	return talk{chat: b, sell: sell, voice: voice, client: client, me: me, words: words, switches: sw, locks: locks, speech: speech, keeper: keeper}, nil
 }

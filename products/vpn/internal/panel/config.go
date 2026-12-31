@@ -33,9 +33,14 @@ type Config struct {
 	// (default "vless"); marzneshin = service ids; pasarguard = group ids;
 	// xui = exactly one inbound id; hiddify and manual ignore it.
 	Inbounds    []string
-	InsecureTLS bool          // accept a self-signed certificate (the owner's choice per panel)
-	Timeout     time.Duration // 0 = DefaultTimeout
-	Log         *slog.Logger  // nil = silent
+	InsecureTLS bool // accept a self-signed certificate (the owner's choice per panel)
+	// CertPin is the pinned SHA-256 leaf fingerprint for a self-signed
+	// panel (LAW-BOT-VPN-08). Empty with InsecureTLS: first use reports the
+	// fingerprint through OnCertPin and the caller stores it.
+	CertPin   string
+	OnCertPin func(string) error
+	Timeout   time.Duration // 0 = DefaultTimeout
+	Log       *slog.Logger  // nil = silent
 }
 
 // Secrets lists every value that must never reach an error or a log line.

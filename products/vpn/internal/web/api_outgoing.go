@@ -85,8 +85,11 @@ func (h *Handler) replyOutgoing(w http.ResponseWriter, r *http.Request) {
 // warnPlain tells the bot's admins that a panel just saved is reached from the
 // outgoing server without encryption.
 func (h *Handler) warnPlain(ctx context.Context, id int, name, base string) {
-	if !h.exitOn() {
-		return
-	}
 	plainwarn.Warner{Store: h.Store, Alert: h.Alert, Log: h.Log}.Tell(context.WithoutCancel(ctx), id, name, base)
+}
+
+// warnInsecure tells the admins a self-signed certificate was accepted for
+// this panel; it is pinned on first use (LAW-BOT-VPN-08).
+func (h *Handler) warnInsecure(ctx context.Context, id int, name, base string) {
+	plainwarn.Warner{Store: h.Store, Alert: h.Alert, Log: h.Log}.TellInsecure(context.WithoutCancel(ctx), id, name, base)
 }

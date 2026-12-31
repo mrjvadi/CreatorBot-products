@@ -138,7 +138,7 @@ export function PanelForm({ open, panel, exitOn, onClose, onSaved }: { open: boo
             </Field>
           </div>
           <HelpTip id="linkHost" />
-          <Switch label={t('Do not check the TLS certificate')} hint={t('Do not check the certificate: only for a panel with a self-made certificate. It makes the connection open to eavesdropping, so use it only on a network you trust.')} checked={d.insecure} onChange={(v) => set('insecure', v)} />
+          <Switch label={t('Do not check the TLS certificate')} hint={t('Only for a panel with a self-made certificate. The first certificate seen is pinned and a changed one is refused, but the first connection can still be intercepted, so a valid certificate is the right fix.')} checked={d.insecure} onChange={(v) => set('insecure', v)} />
         </>
       )}
       {!manual && !editing && <p className="muted small">{t('After adding, its inbounds appear on the Configs page: choose their locations there.')}</p>}

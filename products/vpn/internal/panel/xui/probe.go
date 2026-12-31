@@ -66,7 +66,7 @@ func Probe(ctx context.Context, cfg panel.Config) Diagnosis {
 	}
 	jar, _ := cookiejar.New(nil)
 	tr := outgoing.Transport()
-	tr.TLSClientConfig = &tls.Config{MinVersion: tls.VersionTLS12, InsecureSkipVerify: cfg.InsecureTLS} //nolint:gosec // the owner opts in per panel for self-signed certificates
+	tr.TLSClientConfig = panel.TLSConfig(cfg.InsecureTLS, cfg.CertPin, cfg.OnCertPin)
 	pr := &prober{root: cfg.Root(), token: cfg.Token, hc: &http.Client{Transport: tr, Jar: jar, Timeout: timeout,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 	defer tr.CloseIdleConnections()

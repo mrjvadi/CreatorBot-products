@@ -34,6 +34,9 @@ type connectReply struct {
 	// Configs: the panel hands out configs for when there is none.
 	SubDomain bool `json:"sub_domain,omitempty"`
 	Configs   bool `json:"configs,omitempty"`
+	// CertFingerprint is the self-signed leaf seen on a first-use test of an
+	// unsaved address; it is pinned when the panel is saved and first used.
+	CertFingerprint string `json:"cert_fingerprint,omitempty"`
 }
 
 // connectMessage is the Persian sentence for a diagnosis code.
@@ -71,16 +74,23 @@ func (h *Handler) testConnection(w http.ResponseWriter, r *http.Request) {
 		cfg, kind = saved, saved.Kind
 	}
 	cfg.Kind = kind
+	savedBase, savedInsecure := cfg.BaseURL, cfg.InsecureTLS
 	overlayConnect(&cfg, b.panelBody)
+	var seenFP string
+	if b.PanelID <= 0 || cfg.BaseURL != savedBase || cfg.InsecureTLS != savedInsecure {
+		// An unsaved address never inherits or writes the stored pin.
+		cfg.CertPin = ""
+		cfg.OnCertPin = func(fp string) error { seenFP = fp; return nil }
+	}
 	if !contains(registry.Kinds(), kind) || kind == panel.KindManual {
 		badField(w, "kind", lang.M("web.panel.kind"))
 		return
 	}
 	d := probe(r.Context(), cfg)
-	h.audit(r, "panel.test", targetOfPanel(b.PanelID), map[string]any{"kind": kind, "code": d.Code})
+	h.audit(r, "panel.test", targetOfPanel(b.PanelID), map[string]any{"kind": kind, "code": d.Code, "cert_fingerprint": seenFP})
 	panelapi.Reply(w, http.StatusOK, connectReply{Code: d.Code, Message: say(w, connectMessage(d.Code)), Inbounds: panelapi.List(d.Inbounds),
 		SubState: d.SubState, SubURL: d.SubURL,
-		SubDomain: linkaddr.DomainURL(d.SubURL), Configs: d.Configs})
+		SubDomain: linkaddr.DomainURL(d.SubURL), Configs: d.Configs, CertFingerprint: seenFP})
 }
 
 func targetOfPanel(id int) string {

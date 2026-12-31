@@ -5,7 +5,6 @@ import (
 	"cmp"
 	"context"
 	"crypto/rand"
-	"crypto/tls"
 	"encoding/base64"
 	"errors"
 	"fmt"
@@ -24,6 +23,7 @@ import (
 	"github.com/mrjvadi/products/kit/outgoing"
 	"github.com/mrjvadi/products/kit/ratelimit"
 	"github.com/mrjvadi/products/vpn/internal/lang"
+	"github.com/mrjvadi/products/vpn/internal/panel"
 	"github.com/mrjvadi/products/vpn/internal/settings"
 	"github.com/mrjvadi/products/vpn/internal/store"
 )
@@ -34,12 +34,13 @@ type Source interface {
 	Panel(ctx context.Context, id int) (store.Panel, error)
 	SubPage(ctx context.Context) (store.SubPage, error)
 	Settings(ctx context.Context) (map[string]string, error)
+	SetPanelCertPin(ctx context.Context, id int, fingerprint string) error
 }
 
 // Fetcher downloads a panel's subscription for the feed. The URL is the
 // panel's own and never leaves this process. insecure accepts a self-signed
 // certificate, the owner's choice for that panel.
-type Fetcher func(ctx context.Context, rawURL, userAgent string, insecure bool) ([]byte, error)
+type Fetcher func(ctx context.Context, rawURL, userAgent string, insecure bool, certPin string, onPin func(string) error) ([]byte, error)
 
 // Options builds a Handler.
 type Options struct {
@@ -446,7 +447,11 @@ func (h *Handler) upstream(ctx context.Context, svc store.Service) ([]byte, erro
 	// A fixed, neutral agent: a panel answers a browser with its own HTML page,
 	// and the format a client wants is decided here, not by the panel.
 	p, err := h.Store.Panel(ctx, svc.PanelID)
-	body, err := Download(ctx, h.Fetch, svc.SubURL, err == nil && SelfSigned(p, svc.SubURL))
+	var onPin func(string) error
+	if err == nil && PinCapture(p, svc.SubURL) {
+		onPin = func(fp string) error { return h.Store.SetPanelCertPin(ctx, p.ID, fp) }
+	}
+	body, err := Download(ctx, h.Fetch, svc.SubURL, err == nil && SelfSigned(p, svc.SubURL), PinFor(p, svc.SubURL), onPin)
 	if err != nil {
 		// The error may carry the panel's address: log nothing from it.
 		h.Log.Warn("sub feed: panel did not answer", "service", svc.ID)
@@ -485,14 +490,34 @@ func SelfSigned(p store.Panel, subURL string) bool {
 	return own((&url.URL{Host: p.Host}).Hostname()) || (base != nil && own(base.Hostname()))
 }
 
+// PinFor is the pinned fingerprint for this subscription host, or "" when
+// the owner's self-signed choice does not cover it.
+func PinFor(p store.Panel, subURL string) string {
+	if SelfSigned(p, subURL) {
+		return p.CertPin
+	}
+	return ""
+}
+
+// PinCapture says a first-use fingerprint from this feed may be stored as
+// the panel pin: only when the feed host is the panel host itself, never a
+// different subscription host whose certificate is not the panel's.
+func PinCapture(p store.Panel, subURL string) bool {
+	u, err := url.Parse(subURL)
+	if err != nil || !p.InsecureTLS || p.CertPin != "" {
+		return false
+	}
+	return strings.EqualFold(u.Hostname(), (&url.URL{Host: p.Host}).Hostname())
+}
+
 // Download reads a panel's subscription with the limits of this package. fetch
 // nil is the default downloader. The fixed, neutral agent matters: a panel
 // answers a browser with its own HTML page.
-func Download(ctx context.Context, fetch Fetcher, rawURL string, insecure bool) ([]byte, error) {
+func Download(ctx context.Context, fetch Fetcher, rawURL string, insecure bool, certPin string, onPin func(string) error) ([]byte, error) {
 	if fetch == nil {
 		fetch = httpFetch
 	}
-	body, err := fetch(ctx, rawURL, fetchAgent, insecure)
+	body, err := fetch(ctx, rawURL, fetchAgent, insecure, certPin, onPin)
 	if err != nil {
 		return nil, err
 	}
@@ -540,10 +565,10 @@ func sameServer(from, to *url.URL) bool {
 
 // httpFetch downloads with a short timeout, a size cap and at most three
 // redirects on the same server.
-func httpFetch(ctx context.Context, rawURL, ua string, insecure bool) ([]byte, error) {
+func httpFetch(ctx context.Context, rawURL, ua string, insecure bool, certPin string, onPin func(string) error) ([]byte, error) {
 	tr := outgoing.Transport()
 	tr.DisableKeepAlives = true
-	tr.TLSClientConfig = &tls.Config{MinVersion: tls.VersionTLS12, InsecureSkipVerify: insecure} //nolint:gosec // the owner opts in per panel for self-signed certificates
+	tr.TLSClientConfig = panel.TLSConfig(insecure, certPin, onPin)
 	cl := &http.Client{Transport: tr, Timeout: 12 * time.Second, CheckRedirect: func(req *http.Request, via []*http.Request) error {
 		if len(via) > 3 || !sameServer(via[len(via)-1].URL, req.URL) {
 			return http.ErrUseLastResponse

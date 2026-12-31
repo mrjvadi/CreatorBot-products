@@ -89,6 +89,8 @@ function PanelRow({ p, onEdit, onStock, onDelete }: { p: Panel; onEdit: () => vo
         {p.health === 'unhealthy' && p.health_error && !manual && <div className="meta warn-text">{t('Last error: {e}', { e: p.health_error })}</div>}
       </div>
       {p.no_links && <span className="pill warn">{t('No link and no configs')}</span>}
+      {p.insecure_tls && <span className="pill warn">{p.cert_pinned ? t('Self-made certificate, pinned') : t('Certificate not checked')}</span>}
+      {p.plain_http && <span className="pill warn">{t('Plain http, not encrypted')}</span>}
       {state ? <StatusPill status={state} /> : <span className="pill">{t('Off')}</span>}
       <div className="row-actions">
         {manual && (

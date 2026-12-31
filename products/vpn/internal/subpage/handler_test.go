@@ -38,6 +38,10 @@ func (f *fakeStore) ServiceBySubToken(_ context.Context, t string) (store.Servic
 func (f *fakeStore) Panel(context.Context, int) (store.Panel, error)     { return f.panel, nil }
 func (f *fakeStore) SubPage(context.Context) (store.SubPage, error)      { return f.page, nil }
 func (f *fakeStore) Settings(context.Context) (map[string]string, error) { return f.settings, nil }
+func (f *fakeStore) SetPanelCertPin(_ context.Context, _ int, fp string) error {
+	f.panel.CertPin = fp
+	return nil
+}
 
 var now = time.Date(2026, 12, 20, 12, 0, 0, 0, time.UTC)
 
@@ -48,7 +52,7 @@ func rig(t *testing.T, fetch Fetcher) (*Handler, *fakeStore) {
 		ExpiresAt: &exp, SubURL: panelURL, Username: "vpn_secretuser"},
 		page: store.SubPage{Brand: "Acme VPN", Look: "night", SupportURL: "https://t.me/acme", Logo: []byte("png")}}
 	if fetch == nil {
-		fetch = func(context.Context, string, string, bool) ([]byte, error) {
+		fetch = func(context.Context, string, string, bool, string, func(string) error) ([]byte, error) {
 			return []byte(base64.StdEncoding.EncodeToString([]byte("vless://u@h.example.com:443?type=ws&security=tls#one\ntrojan://p@t.example.com:443#two"))), nil
 		}
 	}
@@ -171,7 +175,7 @@ func TestPageForBrowser(t *testing.T) {
 
 func TestFeedHeadersAndRaw(t *testing.T) {
 	var fetched []string
-	h, _ := rig(t, func(_ context.Context, u, ua string, _ bool) ([]byte, error) {
+	h, _ := rig(t, func(_ context.Context, u, ua string, _ bool, _ string, _ func(string) error) ([]byte, error) {
 		fetched = append(fetched, u+"|"+ua)
 		return []byte("vless://u@h.example.com:443#raw"), nil
 	})
@@ -237,7 +241,7 @@ func TestClashByFormatAndByAgent(t *testing.T) {
 }
 
 func TestFeedPanelDownDoesNotLeak(t *testing.T) {
-	h, _ := rig(t, func(context.Context, string, string, bool) ([]byte, error) {
+	h, _ := rig(t, func(context.Context, string, string, bool, string, func(string) error) ([]byte, error) {
 		return nil, errors.New("dial https://panel.secret-host.example:8443: refused; token=abc")
 	})
 	w := get(h, "/s/"+tokOK+"/feed", "v2rayNG")
@@ -247,7 +251,7 @@ func TestFeedPanelDownDoesNotLeak(t *testing.T) {
 }
 
 func TestStockConfigIsTheFeed(t *testing.T) {
-	h, fs := rig(t, func(context.Context, string, string, bool) ([]byte, error) {
+	h, fs := rig(t, func(context.Context, string, string, bool, string, func(string) error) ([]byte, error) {
 		t.Fatal("must not fetch")
 		return nil, nil
 	})

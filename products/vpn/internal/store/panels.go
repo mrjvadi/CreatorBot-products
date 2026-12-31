@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -30,6 +31,8 @@ type Panel struct {
 	Inbounds        []string
 	SubBaseURL      string
 	InsecureTLS     bool
+	CertPin         string // pinned self-signed leaf fingerprint, "" until first use
+	PlainHTTP       bool   // panel address is http: permanent insecure badge
 	Enabled         bool
 	Health          string
 	HealthError     string
@@ -95,13 +98,13 @@ func (p PanelPatch) HasSecrets() bool {
 	return p.BaseURL != nil || p.Username != nil || p.Password != nil || p.Token != nil || p.WebBasePath != nil
 }
 
-const panelCols = `id, name, kind, host, inbounds, sub_base_url, insecure_tls, enabled, health, health_error,
-	health_checked_at, fail_streak, next_check_at, created_at, link_host, link_from, no_links, multi_inbound, configs_synced_at`
+const panelCols = `id, name, kind, host, inbounds, sub_base_url, insecure_tls, cert_pin, enabled, health, health_error,
+	health_checked_at, fail_streak, next_check_at, created_at, link_host, link_from, no_links, multi_inbound, configs_synced_at, plain_http`
 
 func scanPanel(r pgx.Row) (Panel, error) {
 	var p Panel
-	err := r.Scan(&p.ID, &p.Name, &p.Kind, &p.Host, &p.Inbounds, &p.SubBaseURL, &p.InsecureTLS, &p.Enabled,
-		&p.Health, &p.HealthError, &p.HealthCheckedAt, &p.FailStreak, &p.NextCheckAt, &p.CreatedAt, &p.LinkHost, &p.LinkFrom, &p.NoLinks, &p.MultiInbound, &p.ConfigsSyncedAt)
+	err := r.Scan(&p.ID, &p.Name, &p.Kind, &p.Host, &p.Inbounds, &p.SubBaseURL, &p.InsecureTLS, &p.CertPin, &p.Enabled,
+		&p.Health, &p.HealthError, &p.HealthCheckedAt, &p.FailStreak, &p.NextCheckAt, &p.CreatedAt, &p.LinkHost, &p.LinkFrom, &p.NoLinks, &p.MultiInbound, &p.ConfigsSyncedAt, &p.PlainHTTP)
 	if p.Inbounds == nil {
 		p.Inbounds = []string{}
 	}
@@ -132,7 +135,9 @@ func (s *Store) aad(purpose string) string { return "vpn:" + s.instance + ":" + 
 func (s *Store) CreatePanel(ctx context.Context, in PanelInput) (Panel, error) {
 	var sealed []byte
 	host := ""
+	plain := false
 	if in.Kind != panel.KindManual {
+		plain = strings.HasPrefix(strings.ToLower(in.Secrets.BaseURL), "http://")
 		var err error
 		if sealed, err = s.sealSecrets(in.Secrets); err != nil {
 			return Panel{}, fmt.Errorf("store: seal panel secrets: %w", err)
@@ -143,9 +148,9 @@ func (s *Store) CreatePanel(ctx context.Context, in PanelInput) (Panel, error) {
 	err := s.inTx(ctx, "create panel", func(tx pgx.Tx) error {
 		var err error
 		p, err = scanPanel(tx.QueryRow(ctx, `insert into panels (name, kind, host, config_sealed, inbounds, sub_base_url,
-			insecure_tls, enabled, link_host, link_from, configs_adopted)
-			values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,true) returning `+panelCols,
-			in.Name, in.Kind, host, sealed, nonNil(in.Inbounds), in.SubBaseURL, in.InsecureTLS, in.Enabled, in.LinkHost, in.LinkFrom))
+			insecure_tls, enabled, link_host, link_from, configs_adopted, plain_http)
+			values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,true,$11) returning `+panelCols,
+			in.Name, in.Kind, host, sealed, nonNil(in.Inbounds), in.SubBaseURL, in.InsecureTLS, in.Enabled, in.LinkHost, in.LinkFrom, plain))
 		if err != nil {
 			return err
 		}
@@ -214,10 +219,11 @@ func (s *Store) UpdatePanel(ctx context.Context, id int, in PanelPatch) (Panel, 
 			health = case when $8 then 'unknown' else health end,
 			next_check_at = case when $8 then null else next_check_at end,
 			configs_synced_at = case when $8 then null else configs_synced_at end, updated_at = now(),
-			link_host = coalesce($9, link_host), link_from = coalesce($10, link_from)
+			link_host = coalesce($9, link_host), link_from = coalesce($10, link_from),
+			cert_pin = case when $11 or insecure_tls <> $4 then '' else cert_pin end, plain_http = case when $11 then $12 else plain_http end
 			where id = $1 returning `+panelCols,
 			id, in.Name, in.SubBaseURL, in.InsecureTLS, in.Enabled, nilIfEmpty(sealed), host, in.HasSecrets(),
-			in.LinkHost, in.LinkFrom))
+			in.LinkHost, in.LinkFrom, in.BaseURL != nil, in.BaseURL != nil && strings.HasPrefix(strings.ToLower(*in.BaseURL), "http://")))
 		return err
 	})
 	return out, err

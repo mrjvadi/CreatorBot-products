@@ -12,6 +12,7 @@ import (
 	"github.com/mrjvadi/products/vpn/internal/linkaddr"
 	"github.com/mrjvadi/products/vpn/internal/panel"
 	"github.com/mrjvadi/products/vpn/internal/panel/registry"
+	"github.com/mrjvadi/products/vpn/internal/plainwarn"
 	"github.com/mrjvadi/products/vpn/internal/store"
 )
 
@@ -26,6 +27,8 @@ type panelView struct {
 	Inbounds        []string   `json:"inbounds"`
 	SubBaseURL      string     `json:"sub_base_url"`
 	InsecureTLS     bool       `json:"insecure_tls"`
+	CertPinned      bool       `json:"cert_pinned"`
+	PlainHTTP       bool       `json:"plain_http"`
 	Enabled         bool       `json:"enabled"`
 	Health          string     `json:"health"`
 	HealthError     string     `json:"health_error"`
@@ -49,7 +52,7 @@ type stockView struct {
 
 func (h *Handler) viewPanel(r *http.Request, p store.Panel) (panelView, error) {
 	v := panelView{ID: p.ID, Name: p.Name, Kind: p.Kind, Host: p.Host, Inbounds: p.Inbounds, SubBaseURL: p.SubBaseURL,
-		InsecureTLS: p.InsecureTLS, Enabled: p.Enabled, Health: p.Health, HealthError: p.HealthError,
+		InsecureTLS: p.InsecureTLS, CertPinned: p.CertPin != "", PlainHTTP: p.PlainHTTP, Enabled: p.Enabled, Health: p.Health, HealthError: p.HealthError,
 		HealthCheckedAt: p.HealthCheckedAt, FailStreak: p.FailStreak, HasCredentials: p.Kind != panel.KindManual, LinkHost: p.LinkHost, LinkFrom: p.LinkFrom,
 		NoLinks: p.NoLinks && p.SubBaseURL == ""}
 	if p.Kind == panel.KindManual {
@@ -250,8 +253,11 @@ func (h *Handler) createPanel(w http.ResponseWriter, r *http.Request) {
 		h.storeErr(w, err)
 		return
 	}
-	h.audit(r, "panel.create", idTarget("panel", p.ID), map[string]any{"name": p.Name, "kind": p.Kind})
+	h.audit(r, "panel.create", idTarget("panel", p.ID), map[string]any{"name": p.Name, "kind": p.Kind, "insecure_tls": b.InsecureTLS, "plain_http": plainwarn.Plain(cfg.BaseURL)})
 	h.warnPlain(r.Context(), p.ID, p.Name, cfg.BaseURL)
+	if b.InsecureTLS {
+		h.warnInsecure(r.Context(), p.ID, p.Name, cfg.BaseURL)
+	}
 	// So its configs are there to assign at once; the health check retries.
 	if p.Kind != panel.KindManual && h.readConfigs(r.Context(), p) {
 		if fresh, err := h.Store.Panel(r.Context(), p.ID); err == nil {
@@ -307,9 +313,12 @@ func (h *Handler) updatePanel(w http.ResponseWriter, r *http.Request) {
 		h.storeErr(w, err)
 		return
 	}
-	h.audit(r, "panel.update", idTarget("panel", id), map[string]any{"name": p.Name, "enabled": p.Enabled, "credentials_changed": patch.HasSecrets()})
+	h.audit(r, "panel.update", idTarget("panel", id), map[string]any{"name": p.Name, "enabled": p.Enabled, "credentials_changed": patch.HasSecrets(), "insecure_tls": b.InsecureTLS, "plain_http": plainwarn.Plain(cfg.BaseURL)})
 	if str(b.BaseURL) != "" {
 		h.warnPlain(r.Context(), p.ID, p.Name, str(b.BaseURL))
+	}
+	if b.InsecureTLS && !cur.InsecureTLS {
+		h.warnInsecure(r.Context(), p.ID, p.Name, cfg.BaseURL)
 	}
 	h.replyPanel(w, r, http.StatusOK, p)
 }

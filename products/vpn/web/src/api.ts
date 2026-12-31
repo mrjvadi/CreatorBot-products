@@ -37,6 +37,8 @@ export type Panel = {
   inbounds: string[]
   sub_base_url: string
   insecure_tls: boolean
+  cert_pinned: boolean
+  plain_http: boolean
   enabled: boolean
   health: string
   health_error: string

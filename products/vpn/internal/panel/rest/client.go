@@ -7,7 +7,6 @@ package rest
 import (
 	"bytes"
 	"context"
-	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -42,6 +41,8 @@ type Options struct {
 	Auth        Auth
 	Timeout     time.Duration
 	InsecureTLS bool
+	CertPin     string
+	OnCertPin   func(string) error
 	Cookies     bool                  // keep a cookie jar (3x-ui sessions)
 	Stale       func(status int) bool // which status means "log in again"; default 401
 	Secrets     []string
@@ -70,8 +71,8 @@ type Client struct {
 // New builds a Client; it makes no request.
 func New(o Options) *Client {
 	tr := outgoing.Transport()
-	tr.TLSClientConfig = &tls.Config{MinVersion: tls.VersionTLS12, InsecureSkipVerify: o.InsecureTLS} //nolint:gosec // the owner opts in per panel for self-signed certificates
-	hc := &http.Client{Transport: tr, Timeout: o.Timeout}
+	tr.TLSClientConfig = panel.TLSConfig(o.InsecureTLS, o.CertPin, o.OnCertPin)
+	hc := &http.Client{Transport: tr, Timeout: o.Timeout, CheckRedirect: panel.CheckRedirect}
 	if hc.Timeout <= 0 {
 		hc.Timeout = panel.DefaultTimeout
 	}

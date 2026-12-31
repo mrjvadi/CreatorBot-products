@@ -239,8 +239,13 @@ func (s *Store) RecordRevoked(ctx context.Context, id int64, subURL string, at t
 	if err != nil {
 		return err
 	}
-	tag, err := s.pool.Exec(ctx, `update services set sub_url = coalesce(nullif($2, ''), sub_url), sub_revoked_at = $3, sub_token = $4
-		where id = $1 and status <> 'removed'`, id, subURL, at, fresh)
+	sealed, err := s.sealToken(id, fresh)
+	if err != nil {
+		return err
+	}
+	tag, err := s.pool.Exec(ctx, `update services set sub_url = coalesce(nullif($2, ''), sub_url), sub_revoked_at = $3,
+		sub_token_hash = $4, sub_token_sealed = $5, sub_token = null
+		where id = $1 and status <> 'removed'`, id, subURL, at, tokenHash(fresh), sealed)
 	if err == nil && tag.RowsAffected() == 0 {
 		return ErrNotFound
 	}

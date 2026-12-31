@@ -7,6 +7,7 @@ import (
 	"io"
 	"maps"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -119,9 +120,29 @@ func (s *Store) Export(ctx context.Context, w io.Writer) error {
 	return wrap("export", tx.Commit(ctx))
 }
 
+// exportQuery builds the export query for one allow-listed table. The
+// allow-list is enforced here, not only where the map is built, and every
+// identifier is quoted on its own, so a name outside the list or carrying
+// SQL punctuation is refused instead of reaching the database.
+func exportQuery(table, cols string) (string, error) {
+	allowed, ok := backupTables()[table]
+	if !ok || allowed != cols {
+		return "", fmt.Errorf("export: table %q is not allow-listed", table)
+	}
+	quoted := make([]string, 0, 8)
+	for _, col := range strings.Split(cols, ",") {
+		quoted = append(quoted, pgx.Identifier{strings.TrimSpace(col)}.Sanitize())
+	}
+	return fmt.Sprintf(`select row_to_json(t)::text from (select %s from %s) t`,
+		strings.Join(quoted, ", "), pgx.Identifier{table}.Sanitize()), nil
+}
+
 func exportRows(ctx context.Context, tx pgx.Tx, out *sink, table, cols string) error {
-	// Both names come from the constant list above, never from input.
-	rows, err := tx.Query(ctx, fmt.Sprintf(`select row_to_json(t)::text from (select %s from %s) t`, cols, table))
+	query, err := exportQuery(table, cols)
+	if err != nil {
+		return err
+	}
+	rows, err := tx.Query(ctx, query)
 	if err != nil {
 		return err
 	}

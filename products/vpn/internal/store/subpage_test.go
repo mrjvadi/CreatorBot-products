@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/mrjvadi/products/vpn/internal/store"
 	"github.com/mrjvadi/products/vpn/internal/testdb"
 )
@@ -117,5 +118,53 @@ func TestSubPageDefaultsSaveKeepsLogoAndIsPerInstance(t *testing.T) {
 		if err := a.SaveSubPage(ctx, bad, false); err == nil {
 			t.Errorf("accepted %+v", bad.Look)
 		}
+	}
+}
+
+// A legacy plaintext token keeps working, is sealed and hashed by the
+// backfill, and no plaintext remains in the database afterwards.
+func TestLegacyPlaintextTokenIsMigratedAndKeepsWorking(t *testing.T) {
+	ctx := context.Background()
+	db := testdb.New(t)
+	a := open(t, db, "inst_A")
+	p, _ := a.CreatePanel(ctx, input("a"))
+	if _, _, err := a.EnsureUser(ctx, 7, "u"); err != nil {
+		t.Fatal(err)
+	}
+	v, _, err := a.CreateService(ctx, store.NewService{UserID: 7, ProductTitle: "p", Currency: "IRT", PanelID: p.ID, Username: "tok_legacy", Status: store.SvcActive, SubURL: "https://x.example/sub/1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	legacy, err := store.NewToken()
+	if err != nil {
+		t.Fatal(err)
+	}
+	owner, err := pgx.Connect(ctx, db.OwnerDSN)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer owner.Close(ctx)
+	if _, err := owner.Exec(ctx, `update services set sub_token = $1, sub_token_hash = null, sub_token_sealed = null where id = $2`, legacy, v.ID); err != nil {
+		t.Fatal(err)
+	}
+	// The old link works before the backfill and migrates on read.
+	got, err := a.ServiceBySubToken(ctx, legacy)
+	if err != nil || got.ID != v.ID {
+		t.Fatalf("legacy lookup: %v %v", got.ID, err)
+	}
+	if n, err := a.MigrateSubTokens(ctx); err != nil || n != 0 {
+		t.Fatalf("backfill after read-migration: %d %v", n, err)
+	}
+	var plain int
+	if err := owner.QueryRow(ctx, `select count(*) from services where sub_token is not null`).Scan(&plain); err != nil || plain != 0 {
+		t.Fatalf("plaintext rows: %d %v", plain, err)
+	}
+	// Display and lookup still agree after migration.
+	shown, err := a.SubToken(ctx, v.ID)
+	if err != nil || shown != legacy {
+		t.Fatalf("shown %q err %v", shown, err)
+	}
+	if got, err := a.ServiceBySubToken(ctx, legacy); err != nil || got.ID != v.ID {
+		t.Fatalf("lookup after migration: %v %v", got.ID, err)
 	}
 }

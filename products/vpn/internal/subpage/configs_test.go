@@ -29,7 +29,7 @@ func TestThePageListsTheConfigs(t *testing.T) {
 
 // The panel being down hides the list, says so, and keeps the rest.
 func TestThePageOpensWhileThePanelIsDown(t *testing.T) {
-	h, _ := rig(t, func(context.Context, string, string, bool) ([]byte, error) {
+	h, _ := rig(t, func(context.Context, string, string, bool, string, func(string) error) ([]byte, error) {
 		return nil, errors.New("dial " + panelURL)
 	})
 	h.ShowConfigs = on

@@ -46,6 +46,7 @@ type Store interface {
 	UpdatePanel(ctx context.Context, id int, in store.PanelPatch) (store.Panel, error)
 	DeletePanel(ctx context.Context, id int) error
 	PanelConfig(ctx context.Context, id int) (panel.Config, error)
+	SetPanelCertPin(ctx context.Context, id int, fingerprint string) error
 	configStore
 	subStore
 	ImportStock(ctx context.Context, panelID int, configs []string) (store.ImportResult, error)
@@ -182,7 +183,7 @@ func New(o Options) (*Handler, error) {
 	if o.Log == nil {
 		o.Log = slog.Default()
 	}
-	h := &Handler{Options: o, links: &delivery.Resolver{Tokens: o.Store, PageOn: o.PageOn, PageSwitch: o.PageSwitch, PublicURL: o.PublicURL, Open: o.Open,
+	h := &Handler{Options: o, links: &delivery.Resolver{Tokens: o.Store, PinStore: o.Store.SetPanelCertPin, PageOn: o.PageOn, PageSwitch: o.PageSwitch, PublicURL: o.PublicURL, Open: o.Open,
 		Hosts: o.Store, Now: o.Now}}
 	if o.Keeper != nil {
 		h.links.Subs = o.Keeper

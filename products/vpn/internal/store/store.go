@@ -87,7 +87,7 @@ func (s *Store) Ping(ctx context.Context) error {
 // reference to nothing) is a conflict, which the shared mapper does not know.
 func wrap(op string, err error) error {
 	var pg *pgconn.PgError
-	if errors.As(err, &pg) && pg.Code == "23503" {
+	if errors.As(err, &pg) && (pg.Code == "23503" || pg.Code == "23001") {
 		return fmt.Errorf("store: %s: %w (%s)", op, ErrConflict, pg.ConstraintName)
 	}
 	return pgstore.Wrap(op, err)

@@ -1,6 +1,9 @@
-// Package plainwarn tells a bot's admins, once for each panel, that requests
-// going out through an outgoing server reach it without encryption (its
-// address starts with http://). It is allowed: the owner decides.
+// Package plainwarn tells a bot's admins, once for each panel address, that
+// requests reach it without encryption (http://) or with a self-signed
+// certificate the owner accepted. Both are allowed only as the owner's
+// explicit per-panel choice (LAW-BOT-VPN-08); the warning is the record
+// that the choice was made knowingly, in direct mode as well as through
+// the outgoing server.
 package plainwarn
 
 import (
@@ -43,13 +46,22 @@ func Plain(base string) bool {
 	return err == nil && u.Scheme == "http"
 }
 
+// toldKey keys the warning to the panel and its current host, so changing
+// the address warns again.
+func toldKey(id int, base string) string {
+	host := ""
+	if u, err := url.Parse(base); err == nil {
+		host = u.Host
+	}
+	return settingPrefix + strconv.Itoa(id) + "." + host
+}
+
 // Tell warns about one panel whose address was just saved.
 func (w Warner) Tell(ctx context.Context, id int, name, base string) {
 	if !Plain(base) || w.Alert == nil {
 		return
 	}
-	// Marked before it is sent: at most once, even if the send fails.
-	if err := w.Store.SetSetting(ctx, settingPrefix+strconv.Itoa(id), "1"); err != nil {
+	if err := w.Store.SetSetting(ctx, toldKey(id, base), "1"); err != nil {
 		w.Log.Warn("plain panel warning not recorded", "panel", id, "err", err)
 		return
 	}
@@ -58,9 +70,32 @@ func (w Warner) Tell(ctx context.Context, id int, name, base string) {
 	})
 }
 
-// Sweep warns about every panel that was already on http:// and has not been
-// told about: the case of the outgoing server being switched on later. Call it
-// only while requests go out through one.
+// TellInsecure warns that a panel's self-signed certificate was accepted;
+// the fingerprint is pinned on first use and a changed certificate stops
+// the connection until the owner re-accepts.
+func (w Warner) TellInsecure(ctx context.Context, id int, name, base string) {
+	if w.Alert == nil {
+		return
+	}
+	key := "outgoing.insecure_told." + strconv.Itoa(id) + "." + hostOf(base)
+	if err := w.Store.SetSetting(ctx, key, "1"); err != nil {
+		w.Log.Warn("insecure panel warning not recorded", "panel", id, "err", err)
+		return
+	}
+	w.Alert(ctx, func(ctx context.Context) string {
+		return lang.T(ctx, "admin.insecure_panel", kitlang.V{"panel": texts.Esc(name)})
+	})
+}
+
+func hostOf(base string) string {
+	if u, err := url.Parse(base); err == nil {
+		return u.Host
+	}
+	return ""
+}
+
+// Sweep warns about every panel on http:// or with an accepted self-signed
+// certificate that has not been told about at its current address.
 func (w Warner) Sweep(ctx context.Context) {
 	if w.Alert == nil {
 		return
@@ -76,13 +111,18 @@ func (w Warner) Sweep(ctx context.Context) {
 		return
 	}
 	for _, p := range panels {
-		if p.Kind == panel.KindManual || !p.Enabled || told[settingPrefix+strconv.Itoa(p.ID)] != "" {
+		if p.Kind == panel.KindManual || !p.Enabled {
 			continue
 		}
 		cfg, err := w.Store.PanelConfig(ctx, p.ID)
 		if err != nil {
 			continue
 		}
-		w.Tell(ctx, p.ID, p.Name, cfg.BaseURL)
+		if told[toldKey(p.ID, cfg.BaseURL)] == "" {
+			w.Tell(ctx, p.ID, p.Name, cfg.BaseURL)
+		}
+		if p.InsecureTLS && told["outgoing.insecure_told."+strconv.Itoa(p.ID)+"."+hostOf(cfg.BaseURL)] == "" {
+			w.TellInsecure(ctx, p.ID, p.Name, cfg.BaseURL)
+		}
 	}
 }

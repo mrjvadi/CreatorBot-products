@@ -34,14 +34,14 @@ func TestFetchNeverFollowsARedirectToAnotherServer(t *testing.T) {
 	}))
 	defer panel.Close()
 	ctx := context.Background()
-	if b, err := httpFetch(ctx, panel.URL+"/away", "x", false); err == nil || reached {
+	if b, err := httpFetch(ctx, panel.URL+"/away", "x", false, "", nil); err == nil || reached {
 		t.Errorf("followed to another server: %q %v", b, err)
 	}
-	if b, err := httpFetch(ctx, panel.URL+"/here", "x", false); err != nil || string(b) != "vless://ok" {
+	if b, err := httpFetch(ctx, panel.URL+"/here", "x", false, "", nil); err != nil || string(b) != "vless://ok" {
 		t.Errorf("same server redirect: %q %v", b, err)
 	}
 	for _, p := range []string{"/loop", "/big"} {
-		if _, err := httpFetch(ctx, panel.URL+p, "x", false); err == nil {
+		if _, err := httpFetch(ctx, panel.URL+p, "x", false, "", nil); err == nil {
 			t.Errorf("%s accepted", p)
 		}
 	}
@@ -50,14 +50,18 @@ func TestFetchNeverFollowsARedirectToAnotherServer(t *testing.T) {
 func TestFetchSelfSignedOnlyWhenTheOwnerAllowedIt(t *testing.T) {
 	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("ok")) }))
 	defer srv.Close()
-	if _, err := httpFetch(context.Background(), srv.URL, "x", false); err == nil {
+	if _, err := httpFetch(context.Background(), srv.URL, "x", false, "", nil); err == nil {
 		t.Error("self-signed accepted without the owner's choice")
 	}
-	if _, err := httpFetch(context.Background(), srv.URL, "x", true); err != nil {
+	var pinned string
+	if _, err := httpFetch(context.Background(), srv.URL, "x", true, "", func(fp string) error { pinned = fp; return nil }); err != nil {
 		t.Error(err)
 	}
+	if pinned == "" {
+		t.Error("first-use fingerprint was not reported for pinning")
+	}
 	var got []bool
-	h, fs := rig(t, func(_ context.Context, _, _ string, insecure bool) ([]byte, error) {
+	h, fs := rig(t, func(_ context.Context, _, _ string, insecure bool, _ string, _ func(string) error) ([]byte, error) {
 		got = append(got, insecure)
 		return []byte("vless://u@h.example.com:443#a"), nil
 	})
@@ -95,7 +99,7 @@ func TestSelfSignedCoversEveryPortOfThePanelAndNoOtherServer(t *testing.T) {
 }
 
 func TestPanelErrorPagesAndRelativeAddressesAreNotPassedOn(t *testing.T) {
-	h, fs := rig(t, func(context.Context, string, string, bool) ([]byte, error) {
+	h, fs := rig(t, func(context.Context, string, string, bool, string, func(string) error) ([]byte, error) {
 		return []byte("\n<!doctype html><title>Marzban login</title>"), nil
 	})
 	if w := get(h, "/s/"+tokOK+"/feed", "v2rayNG"); w.Code != 503 || strings.Contains(w.Body.String(), "Marzban") {

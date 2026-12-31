@@ -7,6 +7,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
+	"time"
 
 	"github.com/mrjvadi/products/vpn/internal/panel"
 )
@@ -43,12 +45,19 @@ func (s *Store) openSecrets(sealed []byte) (Secrets, error) {
 func (s *Store) PanelConfig(ctx context.Context, id int) (panel.Config, error) {
 	var p Panel
 	var sealed []byte
-	err := s.pool.QueryRow(ctx, `select kind, inbounds, sub_base_url, insecure_tls, config_sealed from panels where id = $1`, id).
-		Scan(&p.Kind, &p.Inbounds, &p.SubBaseURL, &p.InsecureTLS, &sealed)
+	err := s.pool.QueryRow(ctx, `select kind, inbounds, sub_base_url, insecure_tls, cert_pin, config_sealed from panels where id = $1`, id).
+		Scan(&p.Kind, &p.Inbounds, &p.SubBaseURL, &p.InsecureTLS, &p.CertPin, &sealed)
 	if err != nil {
 		return panel.Config{}, wrap("panel config", err)
 	}
-	cfg := panel.Config{Kind: p.Kind, Inbounds: p.Inbounds, SubBaseURL: p.SubBaseURL, InsecureTLS: p.InsecureTLS}
+	cfg := panel.Config{Kind: p.Kind, Inbounds: p.Inbounds, SubBaseURL: p.SubBaseURL, InsecureTLS: p.InsecureTLS, CertPin: p.CertPin}
+	// Trust on first use: the first self-signed certificate the owner opted
+	// into is pinned; every later connection must present the same leaf.
+	cfg.OnCertPin = func(fp string) error {
+		pinCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		return s.SetPanelCertPin(pinCtx, id, fp)
+	}
 	if sealed == nil {
 		return cfg, nil
 	}
@@ -59,4 +68,67 @@ func (s *Store) PanelConfig(ctx context.Context, id int) (panel.Config, error) {
 	cfg.BaseURL, cfg.Username, cfg.Password, cfg.Token = sec.BaseURL, sec.Username, sec.Password, sec.Token
 	cfg.WebBasePath = sec.WebBasePath
 	return cfg, nil
+}
+
+// SetPanelCertPin records the first-use fingerprint; an existing pin is
+// never overwritten here (re-acceptance goes through an address change or
+// the owner toggling the panel, which clears it).
+func (s *Store) SetPanelCertPin(ctx context.Context, id int, fingerprint string) error {
+	tag, err := s.pool.Exec(ctx, `update panels set cert_pin = $2 where id = $1 and cert_pin = ''`, id, fingerprint)
+	if err != nil {
+		return wrap("set panel cert pin", err)
+	}
+	if tag.RowsAffected() == 1 {
+		return nil
+	}
+	// Already pinned (a first-use race) or the panel is gone: only the same
+	// fingerprint may pass, anything else refuses the connection.
+	var existing string
+	if err := s.pool.QueryRow(ctx, `select cert_pin from panels where id = $1`, id).Scan(&existing); err != nil {
+		return wrap("set panel cert pin", err)
+	}
+	if existing != fingerprint {
+		return panel.ErrCertPin
+	}
+	return nil
+}
+
+// BackfillPlainHTTP sets the plain_http badge flag for panels stored before
+// the flag existed: the scheme lives in the sealed config, so only the
+// application can backfill it. Idempotent.
+func (s *Store) BackfillPlainHTTP(ctx context.Context) (int, error) {
+	rows, err := s.pool.Query(ctx, `select id, config_sealed from panels where not plain_http and config_sealed is not null`)
+	if err != nil {
+		return 0, wrap("backfill plain http", err)
+	}
+	defer rows.Close()
+	type row struct {
+		id     int
+		sealed []byte
+	}
+	var all []row
+	for rows.Next() {
+		var r row
+		if err := rows.Scan(&r.id, &r.sealed); err != nil {
+			return 0, wrap("backfill plain http", err)
+		}
+		all = append(all, r)
+	}
+	if err := rows.Err(); err != nil {
+		return 0, wrap("backfill plain http", err)
+	}
+	n := 0
+	for _, r := range all {
+		sec, err := s.openSecrets(r.sealed)
+		if err != nil {
+			return n, err
+		}
+		if strings.HasPrefix(strings.ToLower(sec.BaseURL), "http://") {
+			if _, err := s.pool.Exec(ctx, `update panels set plain_http = true where id = $1`, r.id); err != nil {
+				return n, wrap("backfill plain http", err)
+			}
+			n++
+		}
+	}
+	return n, nil
 }
